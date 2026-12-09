@@ -119,10 +119,13 @@ The project is developed with [Claude Code](https://claude.com/claude-code), and
 rules, which are part of this repository:
 
 - [`CLAUDE.md`](CLAUDE.md): project overview, loaded automatically
-- [`.claude/skills/_shared/project-rules.md`](.claude/skills/_shared/project-rules.md): workflow, code
-  conventions, building blocks, UI conventions
-- [`.claude/skills/`](.claude/skills): one skill per workflow step (analysis, plan, implementation, review) and
-  catalog extraction
+- [`.claude/project-rules.md`](.claude/project-rules.md): workflow settings, code conventions, building
+  blocks, UI conventions
+- the workflow skills (analysis, plan, implementation, review, catalog extraction) come as Claude Code plugins
+  from the skill library [`SkillLibrary`](https://github.com/GrimReaper84/SkillLibrary). The project's
+  `.claude/settings.json` registers it as the marketplace `skill-library` and enables the plugins: when you
+  trust the folder, Claude Code offers to install them (or run `/plugin marketplace add GrimReaper84/SkillLibrary`
+  yourself)
 
 Local setup:
 

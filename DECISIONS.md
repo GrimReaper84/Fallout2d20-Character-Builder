@@ -35,10 +35,14 @@ Rulebooks, plans and analyses are gitignored and exist per developer. Tracked fi
 One combined plan, one approval, all steps in one go, one fresh-context review per feature.
 **Why:** per-step reviews and separate analysis documents were the largest token cost.
 
-### ADR-006: Skills and project rules are shared in the repository (2026-11-03)
+### ADR-006: Skills and project rules are shared in the repository (2026-11-03, 2026-12-08)
 `CLAUDE.md` and `.claude/` are tracked; personal settings go into `CLAUDE.local.md`. Supersedes the removal of these files
 before v1.0 (2026-10-16).
 **Why:** a friend joins development and needs the same workflow.
+Since 2026-12-08 the workflow skills come as plugins of the skill library (marketplace `skill-library`,
+enabled in `.claude/settings.json`); the repository keeps only the project-specific rules in
+`.claude/project-rules.md`.
+**Why:** the same skills serve several projects and are improved in one place.
 
 ### ADR-007: Legacy analysis dropped from the workflow (2026-11-03)
 New features no longer derive from the old app; importing its save files stays mandatory.

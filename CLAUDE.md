@@ -82,9 +82,10 @@ Personal settings go into `CLAUDE.local.md` (gitignored, loaded automatically). 
 
 ## Workflows
 
-Shared rules for all skills: `.claude/skills/_shared/project-rules.md`.
+The workflow skills come from the plugins of the skill library (marketplace `skill-library`, enabled
+in `.claude/settings.json`). Project-specific rules for all of them: `.claude/project-rules.md`.
 
-Feature workflow (stop and report after each step, the user approves each one):
+Feature workflow (plugin `java-workflow`):
 
 1. **java-analyzer** – what the Java code already has
 2. **javafx-planner** – implementation plan from the books, with the user's decisions
@@ -92,11 +93,13 @@ Feature workflow (stop and report after each step, the user approves each one):
 4. **java-code-quality-reviewer** (diff mode) – automatic final review by a fresh agent; reports only
 
 Streamlined mode (user decision 2026-10-15, to save tokens): one combined analysis + plan document,
-one approval, all implementation steps in one go, one review at the end of the feature. Details in
-`.claude/skills/_shared/project-rules.md` section 2.
+one approval, all implementation steps in one go, one review at the end of the feature.
 
-Side workflow: **catalog-extractor** transcribes catalogs from the books into JSON catalog files.
-`java-code-quality-reviewer` can also be used on its own to review existing code.
+Side workflow: **catalog-extractor** (plugin `rulebook-catalog`) transcribes catalogs from the books
+into JSON catalog files. `java-code-quality-reviewer` can also be used on its own to review existing
+code. To revise the project rules: **project-onboarder** (plugin `project-setup`). Lessons that should
+hold for all projects: **library-feedback** (plugin `project-setup`) records them as proposals in
+`LIBRARY_FEEDBACK.md` for the skill library.
 
 ## RULES FOR CLAUDE
 

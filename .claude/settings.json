@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "skill-library": {
+      "source": {
+        "source": "github",
+        "repo": "GrimReaper84/SkillLibrary"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "project-setup@skill-library": true,
+    "java-workflow@skill-library": true,
+    "rulebook-catalog@skill-library": true
+  }
+}
