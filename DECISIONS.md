@@ -209,6 +209,13 @@ A click beside the panel only closes it. The scrim covers the character view, so
 the panel open. Replaces a first version with scene event filters.
 **Why:** a hand test confirmed that the filters let clicks through and could change a Tag; the scrim cannot.
 
+### ADR-049: Update check only on request, to the release page (2026-12-09)
+Help ▸ Check for Updates… asks GitHub's public API for the latest release (no token; drafts and pre-releases do not count) and
+compares it with the running version. A newer version is offered as its release page in the browser, no direct download and no
+self-update. The program never goes online by itself, and the request carries only app name and version. On a failure the
+latest release page is offered anyway.
+**Why:** issue #2; no network access the user did not ask for, and the release page lets everyone pick installer or zip.
+
 ## Scavenging
 
 ### ADR-043: Scavenging follows the book, not the script (2026-11-03)

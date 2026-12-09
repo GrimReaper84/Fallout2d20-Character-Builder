@@ -29,6 +29,7 @@ at the table.
 - **GM compendium** (GM ▸ Compendium): all catalogs and character rules with search and links between entries, roll
   tables, a party overview with its own file, and scavenging: search a location by the book or loot defeated NPCs.
 - **Character sheet** export as PDF for printing.
+- **Update check** (Help ▸ Check for Updates…): tells you whether a newer release exists and opens its download page.
 
 Characters are saved as JSON files wherever you like.
 
@@ -45,6 +46,11 @@ As of November 2026. The order can still change; ideas and wishes are welcome.
 - Scavenging in the compendium: search a location by the book (AP, Luck, loot tables with links) and loot defeated NPCs
 - Initiative lowered by carry load everywhere
 - Status on a slide panel with a floating button (Settings: Status as Tab brings the tab back)
+
+**Next release (in development)**
+
+- Added entries show up in the window behind the Add dialog at once
+- Help ▸ Check for Updates… compares with the latest release on GitHub and opens its page
 
 **Planned next**
 

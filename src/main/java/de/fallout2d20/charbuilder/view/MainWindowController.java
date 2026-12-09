@@ -9,11 +9,13 @@ import de.fallout2d20.charbuilder.persistence.CharacterFile;
 import de.fallout2d20.charbuilder.persistence.CharacterStore;
 import de.fallout2d20.charbuilder.persistence.SaveFormatException;
 import de.fallout2d20.charbuilder.persistence.legacy.ImportReport;
+import de.fallout2d20.charbuilder.update.UpdateChecker;
 import de.fallout2d20.charbuilder.view.dialog.AboutDialog;
 import de.fallout2d20.charbuilder.view.dialog.ConfirmDialog;
 import de.fallout2d20.charbuilder.view.dialog.CreateCharacterDialog;
 import de.fallout2d20.charbuilder.view.dialog.ImportReportDialog;
 import de.fallout2d20.charbuilder.view.dialog.RulesDialog;
+import de.fallout2d20.charbuilder.view.dialog.UpdateDialog;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import javafx.application.HostServices;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
@@ -71,8 +74,11 @@ public class MainWindowController {
   @FXML private CheckMenuItem gmModeItem;
   @FXML private MenuItem rulesItem;
   @FXML private CheckMenuItem statusAsTabItem;
+  @FXML private MenuItem checkUpdatesItem;
 
   private @Nullable Stage stage;
+  /** Opens web pages in the browser; set by {@link #attach}. */
+  private @Nullable HostServices hostServices;
   /** The folder of the last file opened or saved; proposed by the file dialogs. */
   private @Nullable Path suggestedDirectory;
 
@@ -96,8 +102,9 @@ public class MainWindowController {
   }
 
   /** Connects the controller to its window; asks before closing with unsaved changes. */
-  public void attach(Stage stage) {
+  public void attach(@NonNull Stage stage, @NonNull HostServices hostServices) {
     this.stage = stage;
+    this.hostServices = hostServices;
     stage.setOnCloseRequest(this::onCloseRequest);
     BetaMenu.folder().ifPresent(folder -> menuBar.getMenus().add(
         BetaMenu.create(folder, sample -> open(sample, true), legacy -> open(legacy, true))));
@@ -247,6 +254,24 @@ public class MainWindowController {
   @FXML
   private void onAbout() {
     AboutDialog.show(stage);
+  }
+
+  /** Help: asks GitHub for the latest release in the background; the menu item waits until the answer is shown. */
+  @FXML
+  private void onCheckForUpdates() {
+    checkUpdatesItem.setDisable(true);
+    // The check never completes exceptionally (every error is a result), so the returned stage needs no handling.
+    var _ = UpdateChecker.check(AppInfo.version()).thenAccept(result -> Platform.runLater(() -> {
+      checkUpdatesItem.setDisable(false);
+      UpdateDialog.show(stage, result, this::openInBrowser);
+    }));
+  }
+
+  private void openInBrowser(@NonNull String url) {
+    if (hostServices == null) {
+      return;
+    }
+    hostServices.showDocument(url);
   }
 
   @FXML

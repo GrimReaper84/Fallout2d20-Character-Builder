@@ -55,6 +55,8 @@
         <CheckMenuItem fx:id="statusAsTabItem" text="Status as Tab" onAction="#onStatusAsTab"/>
       </Menu>
       <Menu text="Help">
+        <MenuItem fx:id="checkUpdatesItem" text="Check for Updates…" onAction="#onCheckForUpdates"/>
+        <SeparatorMenuItem/>
         <MenuItem text="About" onAction="#onAbout"/>
       </Menu>
     </MenuBar>

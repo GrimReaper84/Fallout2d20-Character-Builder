@@ -25,7 +25,7 @@ public class App extends Application {
     FXMLLoader loader = new FXMLLoader(App.class.getResource("main-window.fxml"));
     stage.setScene(new Scene(loader.load(), 1024, 768));
     MainWindowController controller = loader.getController();
-    controller.attach(stage);
+    controller.attach(stage, getHostServices());
     addIcons(stage);
     stage.show();
   }

@@ -2,6 +2,8 @@ module de.fallout2d20.charbuilder {
   requires javafx.controls;
   requires javafx.fxml;
   requires java.prefs;
+  // Update check: asks GitHub for the latest release.
+  requires java.net.http;
   requires org.controlsfx.controls;
   requires com.fasterxml.jackson.databind;
   requires com.miglayout.javafx;
