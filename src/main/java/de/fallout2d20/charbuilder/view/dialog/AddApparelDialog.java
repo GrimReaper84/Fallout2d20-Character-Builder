@@ -12,11 +12,9 @@ import de.fallout2d20.charbuilder.view.catalog.CatalogColumns;
 import de.fallout2d20.charbuilder.view.catalog.CatalogPage;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.ToIntFunction;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.ButtonType;
@@ -46,13 +44,12 @@ public final class AddApparelDialog {
    * @param locations the character's hit locations, offered for a custom item
    * @param defaultKind the preselected kind of a custom item (robot armor for a Mister Handy)
    * @param books the character's enabled books, for the mod tables of a custom item
-   * @param onAdd enters a piece and returns its index
-   * @return the index of the last added piece; empty if none was added
+   * @param onAdd enters a piece into the character; called once per add while the dialog stays open
    */
-  public static @NonNull OptionalInt show(@Nullable Window owner, @NonNull List<ApparelData> items,
+  public static void show(@Nullable Window owner, @NonNull List<ApparelData> items,
       @NonNull Function<ApparelData, String> categoryOf, @NonNull List<String> categories,
       @NonNull List<HitLocation> locations, @NonNull ApparelKind defaultKind, @NonNull Set<Book> books,
-      @NonNull ToIntFunction<WornApparel> onAdd) {
+      @NonNull Consumer<WornApparel> onAdd) {
     CatalogPage<ApparelData> page = CatalogColumns.apparel(items, categoryOf, categories);
     Tab catalog = new Tab("Catalog", page.node());
     CustomApparelForm form = new CustomApparelForm(locations, defaultKind, books);
@@ -64,7 +61,6 @@ public final class AddApparelDialog {
     dialog.initOwner(owner);
     dialog.setTitle("Add apparel");
     dialog.setHeaderText("Choose items from the catalog or describe a custom one.");
-    AtomicInteger last = new AtomicInteger(-1);
     List<Observable> dependencies = new ArrayList<>(List.of(catalog.selectedProperty(), page.selectedItemProperty()));
     dependencies.addAll(form.dependencies());
     Label status = AddButtons.install(dialog, Bindings.createBooleanBinding(
@@ -74,13 +70,12 @@ public final class AddApparelDialog {
           if (piece == null) {
             return null;
           }
-          last.set(onAdd.applyAsInt(piece));
+          onAdd.accept(piece);
           return piece.displayName();
         });
     page.setOnActivate(() -> AddButtons.addNow(dialog));
     dialog.getDialogPane().setContent(new VBox(Layouts.GAP, tabs, status));
     dialog.showAndWait();
-    return last.get() < 0 ? OptionalInt.empty() : OptionalInt.of(last.get());
   }
 
   private static @Nullable WornApparel piece(boolean fromCatalog, @Nullable ApparelData selected,

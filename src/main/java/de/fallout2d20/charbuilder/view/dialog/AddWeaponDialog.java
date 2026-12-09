@@ -15,10 +15,8 @@ import de.fallout2d20.charbuilder.view.catalog.CatalogPage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.ToIntFunction;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
@@ -54,12 +52,11 @@ public final class AddWeaponDialog {
    * @param weapons the catalog weapons to offer (the caller leaves out the Unarmed Strike every character has)
    * @param categoryOf the Weapons tree group of a catalog weapon
    * @param categories the Weapons tree groups in tree order
-   * @param onAdd enters a weapon and its rounds and returns the weapon's index
-   * @return the index of the last added weapon; empty if none was added
+   * @param onAdd enters a weapon and its rounds into the character; called once per add while the dialog stays open
    */
-  public static @NonNull OptionalInt show(@Nullable Window owner, @NonNull List<WeaponData> weapons,
+  public static void show(@Nullable Window owner, @NonNull List<WeaponData> weapons,
       @NonNull Function<WeaponData, String> categoryOf, @NonNull List<String> categories,
-      @NonNull ToIntFunction<WeaponPick> onAdd) {
+      @NonNull Consumer<WeaponPick> onAdd) {
     CatalogPage<WeaponData> page = CatalogColumns.weapons(weapons, categoryOf, categories);
     Tab catalog = new Tab("Catalog", page.node());
     CustomWeaponForm form = new CustomWeaponForm();
@@ -107,7 +104,6 @@ public final class AddWeaponDialog {
     dialog.initOwner(owner);
     dialog.setTitle("Add weapon");
     dialog.setHeaderText("Choose weapons from the catalog or describe a custom one.");
-    AtomicInteger last = new AtomicInteger(-1);
     List<Observable> inputs = new ArrayList<>(dependencies);
     inputs.addAll(List.of(quantity.textProperty(), rounds.textProperty(), ammunition.valueProperty(), counted));
     Label status = AddButtons.install(dialog, Bindings.createBooleanBinding(
@@ -117,13 +113,12 @@ public final class AddWeaponDialog {
           if (pick == null) {
             return null;
           }
-          last.set(onAdd.applyAsInt(pick));
+          onAdd.accept(pick);
           return describe(pick);
         });
     page.setOnActivate(() -> AddButtons.addNow(dialog));
     dialog.getDialogPane().setContent(new VBox(Layouts.GAP, tabs, extras, status));
     dialog.showAndWait();
-    return last.get() < 0 ? OptionalInt.empty() : OptionalInt.of(last.get());
   }
 
   /** The weapon to add with quantity and rounds; {@code null} while nothing (valid) is chosen. */

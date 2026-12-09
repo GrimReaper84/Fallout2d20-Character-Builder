@@ -11,11 +11,9 @@ import de.fallout2d20.charbuilder.view.catalog.CatalogPage;
 import de.fallout2d20.charbuilder.view.WholeNumber;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.function.ToIntFunction;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -47,12 +45,11 @@ public final class AddItemDialog {
    *
    * @param categoryOf the Gear tree group of a catalog id
    * @param categories the Gear tree groups in tree order
-   * @param onAdd enters an item and returns its index in the inventory
-   * @return the index of the last added item; empty if none was added
+   * @param onAdd enters an item into the character; called once per add while the dialog stays open
    */
-  public static @NonNull OptionalInt show(@Nullable Window owner, @NonNull List<ItemData> items,
+  public static void show(@Nullable Window owner, @NonNull List<ItemData> items,
       @NonNull List<MagazineData> magazines, @NonNull Function<String, String> categoryOf,
-      @NonNull List<String> categories, @NonNull ToIntFunction<CarriedItem> onAdd) {
+      @NonNull List<String> categories, @NonNull Consumer<CarriedItem> onAdd) {
     List<ItemChoice> choices = new ArrayList<>();
     items.forEach(item -> choices.add(ItemChoice.of(item)));
     magazines.forEach(magazine -> choices.add(ItemChoice.of(magazine)));
@@ -85,7 +82,6 @@ public final class AddItemDialog {
     dialog.initOwner(owner);
     dialog.setTitle("Add item");
     dialog.setHeaderText("Choose items or publications from the catalog or describe a custom one.");
-    AtomicInteger last = new AtomicInteger(-1);
     Supplier<@Nullable CarriedItem> pick = () -> {
       Integer count = WholeNumber.between(quantity.getText(), 1, MAX_QUANTITY);
       CarriedItem item = catalog.isSelected() ? catalogItem(page.selected()) : customItem(name, weight, effects);
@@ -98,14 +94,13 @@ public final class AddItemDialog {
           if (added == null) {
             return null;
           }
-          last.set(onAdd.applyAsInt(added));
+          onAdd.accept(added);
           return (added.quantity() > 1 ? added.quantity() + " × " : "") + added.displayName();
         });
     page.setOnActivate(() -> AddButtons.addNow(dialog));
     dialog.getDialogPane().setContent(new VBox(Layouts.GAP, tabs,
         new HBox(Layouts.GAP, new Label("Quantity"), quantity), status));
     dialog.showAndWait();
-    return last.get() < 0 ? OptionalInt.empty() : OptionalInt.of(last.get());
   }
 
   private static @Nullable CarriedItem catalogItem(@Nullable ItemChoice selected) {

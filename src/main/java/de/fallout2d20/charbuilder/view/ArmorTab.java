@@ -81,7 +81,7 @@ final class ArmorTab {
     return MasterDetail.layout(MasterDetail.left(left, selection), rightScroll);
   }
 
-  /** Opens the catalog of the items offered to the character; the new piece is selected. */
+  /** Opens the catalog of the items offered to the character; each new piece is shown and selected at once. */
   private static @NonNull Button addButton(@NonNull PlayerCharacter character, @NonNull MasterDetailState selection,
       @NonNull Runnable onChanged) {
     Button add = new Button("Add apparel");
@@ -93,9 +93,7 @@ final class ArmorTab {
         Arrays.stream(ApparelGroup.values()).map(ApparelGroup::displayName).toList(), body, defaultKind,
         character.getEnabledBooks(), item -> {
           character.gear().addApparel(item);
-          return character.gear().getApparel().size() - 1;
-        }).ifPresent(index -> {
-          selection.select(index);
+          selection.select(character.gear().getApparel().size() - 1);
           onChanged.run();
         }));
     return add;

@@ -198,7 +198,7 @@ final class GearTab {
     return box;
   }
 
-  /** "Add ▾": a catalog item (dialog) or a new holotape; the new entry is selected. */
+  /** "Add ▾": a catalog item (dialog) or a new holotape; each new entry is shown and selected at once. */
   private static @NonNull Node addButton(@NonNull PlayerCharacter character, @NonNull MasterDetailState selection,
       @NonNull Runnable onChanged) {
     MenuButton add = new MenuButton("Add");
@@ -208,8 +208,8 @@ final class GearTab {
         ItemCatalog.availableMagazines(character.getEnabledBooks()),
         id -> ItemGroup.of(CarriedItem.of(CatalogRef.of(id))).displayName(),
         Arrays.stream(ItemGroup.values()).map(ItemGroup::displayName).toList(),
-        carried -> character.gear().addItemStacked(carried)).ifPresent(index -> {
-          selection.select(index);
+        carried -> {
+          selection.select(character.gear().addItemStacked(carried));
           onChanged.run();
         }));
     MenuItem holotape = new MenuItem("Holotape");

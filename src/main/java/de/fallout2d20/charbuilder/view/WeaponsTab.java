@@ -103,7 +103,10 @@ final class WeaponsTab {
     return entries;
   }
 
-  /** Opens the catalog of the weapons offered to the character's origin and books; the new one is selected. */
+  /**
+   * Opens the catalog of the weapons offered to the character's origin and books; each new one is shown and
+   * selected at once.
+   */
   private static @NonNull Button addButton(@NonNull PlayerCharacter character, @NonNull MasterDetailState selection,
       @NonNull Runnable onChanged) {
     Button add = new Button("Add weapon");
@@ -118,9 +121,7 @@ final class WeaponsTab {
           if (ammunition != null) {
             character.gear().addAmmunition(ammunition, pick.rounds());
           }
-          return character.gear().addWeaponStacked(pick.weapon());
-        }).ifPresent(index -> {
-          selection.select(index);
+          selection.select(character.gear().addWeaponStacked(pick.weapon()));
           onChanged.run();
         }));
     return add;
