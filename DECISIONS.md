@@ -209,12 +209,17 @@ A click beside the panel only closes it. The scrim covers the character view, so
 the panel open. Replaces a first version with scene event filters.
 **Why:** a hand test confirmed that the filters let clicks through and could change a Tag; the scrim cannot.
 
-### ADR-049: Update check only on request, to the release page (2026-12-09)
+### ADR-049: Update check only on request, download but never install (2026-12-09)
 Help ▸ Check for Updates… asks GitHub's public API for the latest release (no token; drafts and pre-releases do not count) and
-compares it with the running version. A newer version is offered as its release page in the browser, no direct download and no
-self-update. The program never goes online by itself, and the request carries only app name and version. On a failure the
-latest release page is offered anyway.
-**Why:** issue #2; no network access the user did not ask for, and the release page lets everyone pick installer or zip.
+compares it with the running version. The program never goes online by itself, and the requests carry only app name and
+version. On a failure the latest release page is offered anyway.
+A newer version can be downloaded in the dialog: installer and portable zip of the platform are offered, the running kind
+preselected (installed apps have the jpackage property `jpackage.app-path`). The file goes to the system's download folder
+(Windows shell via PowerShell, also for a moved folder; XDG user dirs; `~/Downloads`; a folder the user picks is remembered), is
+checked against the SHA-256 digest GitHub publishes and only then gets its name; without a digest no file is offered. The
+program never runs the file and does not update itself.
+**Why:** issue #2 and the wish for a one-click download; unsigned installers are not executed automatically, and the checksum
+catches broken downloads (not a tampered release, it comes from the same source).
 
 ## Scavenging
 

@@ -29,7 +29,8 @@ at the table.
 - **GM compendium** (GM ▸ Compendium): all catalogs and character rules with search and links between entries, roll
   tables, a party overview with its own file, and scavenging: search a location by the book or loot defeated NPCs.
 - **Character sheet** export as PDF for printing.
-- **Update check** (Help ▸ Check for Updates…): tells you whether a newer release exists and opens its download page.
+- **Update check** (Help ▸ Check for Updates…): tells you whether a newer release exists and downloads it for you,
+  with its checksum checked; you install it yourself.
 
 Characters are saved as JSON files wherever you like.
 
@@ -37,9 +38,10 @@ Characters are saved as JSON files wherever you like.
 
 As of December 2026. The order can still change; ideas and wishes are welcome.
 
-**Latest release (1.5.1)**
+**Latest release (1.6.0)**
 
-- Help ▸ Check for Updates… compares with the latest release on GitHub and opens its page
+- Help ▸ Check for Updates… compares with the latest release on GitHub and downloads the new version (installer or
+  portable zip, checksum checked) into your download folder
 - Added entries show up in the window behind the Add dialog at once
 
 **Release 1.5.0**

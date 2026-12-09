@@ -9,6 +9,9 @@ import de.fallout2d20.charbuilder.persistence.CharacterFile;
 import de.fallout2d20.charbuilder.persistence.CharacterStore;
 import de.fallout2d20.charbuilder.persistence.SaveFormatException;
 import de.fallout2d20.charbuilder.persistence.legacy.ImportReport;
+import de.fallout2d20.charbuilder.update.DownloadFolders;
+import de.fallout2d20.charbuilder.update.Installation;
+import de.fallout2d20.charbuilder.update.UpdateCheckResult;
 import de.fallout2d20.charbuilder.update.UpdateChecker;
 import de.fallout2d20.charbuilder.view.dialog.AboutDialog;
 import de.fallout2d20.charbuilder.view.dialog.ConfirmDialog;
@@ -24,6 +27,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import javafx.application.HostServices;
 import javafx.application.Platform;
@@ -54,6 +58,8 @@ public class MainWindowController {
 
   private static final String APP_TITLE = AppInfo.NAME;
   private static final @NonNull String STATUS_AS_TAB_KEY = "character.statusAsTab";
+  /** The folder the user last chose for downloading a new version. */
+  private static final @NonNull String DOWNLOAD_FOLDER_KEY = "update.downloadFolder";
 
   private final CharacterStore store = new CharacterStore();
   private final @NonNull ViewPreferences preferences = ViewPreferences.user();
@@ -77,7 +83,7 @@ public class MainWindowController {
   @FXML private MenuItem checkUpdatesItem;
 
   private @Nullable Stage stage;
-  /** Opens web pages in the browser; set by {@link #attach}. */
+  /** Opens web pages in the browser and folders in the file manager; set by {@link #attach}. */
   private @Nullable HostServices hostServices;
   /** The folder of the last file opened or saved; proposed by the file dialogs. */
   private @Nullable Path suggestedDirectory;
@@ -107,7 +113,7 @@ public class MainWindowController {
     this.hostServices = hostServices;
     stage.setOnCloseRequest(this::onCloseRequest);
     BetaMenu.folder().ifPresent(folder -> menuBar.getMenus().add(
-        BetaMenu.create(folder, sample -> open(sample, true), legacy -> open(legacy, true))));
+        BetaMenu.create(folder, sample -> open(sample, true), legacy -> open(legacy, true), this::showUpdateResult)));
     updateWindow();
   }
 
@@ -259,15 +265,30 @@ public class MainWindowController {
   /** Help: asks GitHub for the latest release in the background; the menu item waits until the answer is shown. */
   @FXML
   private void onCheckForUpdates() {
-    checkUpdatesItem.setDisable(true);
-    // The check never completes exceptionally (every error is a result), so the returned stage needs no handling.
-    var _ = UpdateChecker.check(AppInfo.version()).thenAccept(result -> Platform.runLater(() -> {
-      checkUpdatesItem.setDisable(false);
-      UpdateDialog.show(stage, result, this::openInBrowser);
-    }));
+    showUpdateResult(UpdateChecker.check(AppInfo.version()));
   }
 
-  private void openInBrowser(@NonNull String url) {
+  /**
+   * Shows the result of an update check once it is there; Check for Updates waits until then. The check must never
+   * complete exceptionally (every error a result, as {@link UpdateChecker} promises), so the returned stage needs no
+   * handling.
+   */
+  private void showUpdateResult(@NonNull CompletableFuture<UpdateCheckResult> check) {
+    checkUpdatesItem.setDisable(true);
+    var _ = check.thenAccept(result -> {
+      // Still in the background: finding the system's download folder may start a process.
+      Path folder = DownloadFolders.preferred(preferences.getString(DOWNLOAD_FOLDER_KEY, ""),
+          Installation.current().os());
+      Platform.runLater(() -> {
+        checkUpdatesItem.setDisable(false);
+        UpdateDialog.show(stage, result, this::openDocument, folder,
+            chosen -> preferences.putString(DOWNLOAD_FOLDER_KEY, chosen.toString()));
+      });
+    });
+  }
+
+  /** Opens a web page in the browser or a folder (file URI) in the file manager. */
+  private void openDocument(@NonNull String url) {
     if (hostServices == null) {
       return;
     }

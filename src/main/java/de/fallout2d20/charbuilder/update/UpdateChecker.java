@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
+import java.nio.file.FileSystemException;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -37,23 +38,43 @@ public final class UpdateChecker {
    *     version with characters a header can not carry)
    */
   public static @NonNull CompletableFuture<UpdateCheckResult> check(@NonNull String runningVersion) {
+    return check(runningVersion, Installation.current());
+  }
+
+  /**
+   * Like {@link #check(String)}, for a given installation instead of the running one; the Beta menu uses it to
+   * pretend another version or kind of installation.
+   */
+  public static @NonNull CompletableFuture<UpdateCheckResult> check(@NonNull String runningVersion,
+      @NonNull Installation installation) {
     try {
       HttpRequest request = HttpRequest.newBuilder(URI.create(AppInfo.LATEST_RELEASE_API)).timeout(TIMEOUT)
           .header("Accept", "application/vnd.github+json")
-          .header("User-Agent", "Fallout2d20-Character-Builder/" + runningVersion)
+          .header("User-Agent", userAgent(runningVersion))
           .GET().build();
       return CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-          .thenApply(response -> evaluate(runningVersion, response.statusCode(), response.body()))
+          .thenApply(response -> evaluate(runningVersion, response.statusCode(), response.body(), installation))
           .exceptionally(UpdateChecker::failure);
     } catch (RuntimeException e) {
       return CompletableFuture.completedFuture(failure(e));
     }
   }
 
+  /** The HTTP client of the check and the download: timeouts, redirects (never from HTTPS to HTTP). */
+  static @NonNull HttpClient client() {
+    return CLIENT;
+  }
+
+  /** App name and version, the only thing the requests tell about the user. */
+  static @NonNull String userAgent(@NonNull String runningVersion) {
+    return "Fallout2d20-Character-Builder/" + runningVersion;
+  }
+
   /** The result for an HTTP answer: only status 200 carries a release. */
-  static @NonNull UpdateCheckResult evaluate(@NonNull String runningVersion, int status, @NonNull String body) {
+  static @NonNull UpdateCheckResult evaluate(@NonNull String runningVersion, int status, @NonNull String body,
+      @NonNull Installation installation) {
     return switch (status) {
-      case 200 -> evaluate(runningVersion, body);
+      case 200 -> evaluate(runningVersion, body, installation);
       case 404 -> new CheckFailed("GitHub knows no release of the program (status 404).");
       case 403, 429 -> new CheckFailed("GitHub refused the request, probably too many checks in a short time (status "
           + status + "). Try again later.");
@@ -64,9 +85,11 @@ public final class UpdateChecker {
   /**
    * The result for the JSON of GitHub's latest release: its {@code tag_name} compared with the running version,
    * its {@code html_url} as the page to open, if it is a page of the project's repository (otherwise the latest
-   * release page, so the browser only ever opens the project's own pages).
+   * release page, so the browser only ever opens the project's own pages); for a newer release also the files
+   * fitting the installation ({@link ReleaseFiles}).
    */
-  static @NonNull UpdateCheckResult evaluate(@NonNull String runningVersion, @NonNull String json) {
+  static @NonNull UpdateCheckResult evaluate(@NonNull String runningVersion, @NonNull String json,
+      @NonNull Installation installation) {
     JsonNode release;
     try {
       release = MAPPER.readTree(json);
@@ -85,18 +108,26 @@ public final class UpdateChecker {
     if (current == null || latest == null) {
       return new UnknownVersion(runningVersion, tag.asText(), pageUrl);
     }
-    return latest.compareTo(current) > 0 ? new UpdateAvailable(current, latest, pageUrl) : new UpToDate(current);
+    if (latest.compareTo(current) <= 0) {
+      return new UpToDate(current);
+    }
+    return new UpdateAvailable(current, latest, pageUrl, ReleaseFiles.pick(release.path("assets"), installation));
   }
 
   /** The result for a request that did not get an answer. */
   static @NonNull UpdateCheckResult failure(@NonNull Throwable error) {
+    return new CheckFailed(reason(error));
+  }
+
+  /** Why a request (check or download) failed, in words for the user. */
+  static @NonNull String reason(@NonNull Throwable error) {
     Throwable inner = error.getCause();
     Throwable cause = error instanceof CompletionException && inner != null ? inner : error;
     return switch (cause) {
-      case HttpTimeoutException _ -> new CheckFailed("GitHub did not answer within " + TIMEOUT.toSeconds()
-          + " seconds.");
-      case IOException _ -> new CheckFailed("There is no connection to GitHub. Are you online?");
-      default -> new CheckFailed("The check failed unexpectedly: " + cause);
+      case HttpTimeoutException _ -> "GitHub did not answer within " + TIMEOUT.toSeconds() + " seconds.";
+      case FileSystemException fs -> "The file could not be written: " + fs.getMessage();
+      case IOException _ -> "There is no connection to GitHub. Are you online?";
+      default -> "The request failed unexpectedly: " + cause;
     };
   }
 }

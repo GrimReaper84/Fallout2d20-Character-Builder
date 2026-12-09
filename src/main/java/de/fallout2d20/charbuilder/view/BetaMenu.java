@@ -1,5 +1,6 @@
 package de.fallout2d20.charbuilder.view;
 
+import de.fallout2d20.charbuilder.update.UpdateCheckResult;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,7 +20,8 @@ import org.jspecify.annotations.NonNull;
 
 /**
  * Beta menu for development (E9): opens the test characters under {@code samples/} and the legacy
- * fixtures under {@code legacy/} of the folder named by the system property {@value #PROPERTY}. Only the
+ * fixtures under {@code legacy/} of the folder named by the system property {@value #PROPERTY}, and plays
+ * through the update check ({@link BetaUpdateMenu}). Only the
  * Gradle {@code run} task sets the property, so release builds never show the menu. The folders are read
  * when the menu is built and again on "Reload list", so files dropped in later show up.
  */
@@ -47,19 +50,21 @@ final class BetaMenu {
   }
 
   /**
-   * The Beta menu with its two submenus.
+   * The Beta menu with its submenus.
    *
    * @param openSample opens a sample as an unsaved copy
    * @param openLegacy opens a legacy file like File → Open (with its import report)
+   * @param showUpdate shows the result of an update check like Help → Check for Updates ({@link BetaUpdateMenu})
    */
   static @NonNull Menu create(@NonNull Path folder, @NonNull Consumer<Path> openSample,
-      @NonNull Consumer<Path> openLegacy) {
+      @NonNull Consumer<Path> openLegacy, @NonNull Consumer<CompletableFuture<UpdateCheckResult>> showUpdate) {
     Menu samples = new Menu("Samples");
     Menu legacy = new Menu("Legacy imports");
     MenuItem reload = new MenuItem("Reload list");
     reload.setOnAction(_ -> fill(folder, samples, legacy, openSample, openLegacy));
     fill(folder, samples, legacy, openSample, openLegacy);
-    return new Menu("Beta", null, samples, legacy, new SeparatorMenuItem(), reload);
+    return new Menu("Beta", null, samples, legacy, new SeparatorMenuItem(), reload, new SeparatorMenuItem(),
+        BetaUpdateMenu.create(showUpdate));
   }
 
   private static void fill(@NonNull Path folder, @NonNull Menu samples, @NonNull Menu legacy,
