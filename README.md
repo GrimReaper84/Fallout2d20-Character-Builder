@@ -35,9 +35,14 @@ Characters are saved as JSON files wherever you like.
 
 ## Roadmap
 
-As of November 2026. The order can still change; ideas and wishes are welcome.
+As of December 2026. The order can still change; ideas and wishes are welcome.
 
-**Latest release (1.5.0)**
+**Latest release (1.5.1)**
+
+- Help ▸ Check for Updates… compares with the latest release on GitHub and opens its page
+- Added entries show up in the window behind the Add dialog at once
+
+**Release 1.5.0**
 
 - Perk bonuses computed into the weapon values (situational perks as hints per weapon)
 - Rules window: books per character, house rules (first one: armor helmets count as headgear)
@@ -46,11 +51,6 @@ As of November 2026. The order can still change; ideas and wishes are welcome.
 - Scavenging in the compendium: search a location by the book (AP, Luck, loot tables with links) and loot defeated NPCs
 - Initiative lowered by carry load everywhere
 - Status on a slide panel with a floating button (Settings: Status as Tab brings the tab back)
-
-**Next release (in development)**
-
-- Added entries show up in the window behind the Add dialog at once
-- Help ▸ Check for Updates… compares with the latest release on GitHub and opens its page
 
 **Planned next**
 
