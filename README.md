@@ -6,86 +6,40 @@ at the table.
 
 > Unofficial fan project – see [Disclaimer](#disclaimer).
 
+**Ideas, wishes or a bug?** [Open an issue](https://github.com/GrimReaper84/Fallout2d20-Character-Builder/issues) –
+feature requests are welcome.
+
 ## Features
 
-- **Books:** Core Rulebook, Winter of Atom and Wanderer's Guide (what is still missing: see
-  [Roadmap](#roadmap)).
-- **Character creation** step by step: origin and origin options, traits, S.P.E.C.I.A.L., Tag skills and
-  skill ranks, perks (perk grid with requirements), starting level, equipment packs (entered into the
-  inventory automatically). Budgets and rules are
-  checked as soft hints – nothing blocks you.
-- **Advancement:** add XP or milestone levels, spend skill ranks and perks, then apply them.
-- **GM free edit** for free corrections after creation.
-- **Rules** (Character ▸ Rules…): switch the Wanderer's Guide and Winter of Atom on or off per character and choose
-  house rules (armor helmets count as headgear); both are saved with the character.
-- **Gear:** weapons with target numbers, damage and weapon mods (perk bonuses such as Commando or Iron Fist
-  included, situational ones listed per weapon), ammunition, apparel and armor with Damage
-  Resistance per hit location (also for Mister Handy and Protectron), items and holotapes, caps, materials
-  and carry weight.
-- **Session values:** current HP (rads lower the maximum), Luck points, Rad Sponge points, injuries,
-  notes. The status slides in from the right with a floating button, or stays a tab if you prefer
-  (Settings ▸ Status as Tab).
-- **Several characters** open at once, each in its own tab.
-- **GM compendium** (GM ▸ Compendium): all catalogs and character rules with search and links between entries, roll
-  tables, a party overview with its own file, and scavenging: search a location by the book or loot defeated NPCs.
-- **Character sheet** export as PDF for printing.
-- **Update check** (Help ▸ Check for Updates…): tells you whether a newer release exists and downloads it for you,
-  with its checksum checked; you install it yourself.
+Supports the **Core Rulebook**, **Winter of Atom** and **Wanderer's Guide**; the last two can be switched on or off
+per character.
 
-Characters are saved as JSON files wherever you like.
+- **Character creation** step by step: origin, traits, S.P.E.C.I.A.L., Tag skills, perks (perk grid with
+  requirements), starting level and equipment packs. Rules are checked as soft hints – nothing blocks you.
+- **Advancement** with XP or milestones, plus a **GM free edit** for corrections.
+- **Gear:** weapons with target numbers, damage, mods and perk bonuses; ammunition, apparel and armor with Damage
+  Resistance per hit location (robots included), items, caps, materials and carry weight.
+- **At the table:** HP, Luck points, injuries and notes; several characters open at once, each in its own tab.
+- **GM compendium:** every catalog and rule with search, roll tables, a party overview and scavenging.
+- **Character sheet** as PDF, and characters saved as JSON files wherever you like.
+- **Update check** (Help ▸ Check for Updates…) that downloads a new version for you; you install it yourself.
 
 ## Roadmap
 
-As of December 2026. The order can still change; ideas and wishes are welcome.
+What is new in each version is on the [Releases](https://github.com/GrimReaper84/Fallout2d20-Character-Builder/releases)
+page. Planned next, in roughly this order:
 
-**Latest release (1.6.0)**
+- Bows and other custom weapons that use Athletics and AGI
+- Correct Tag skill items for robots, book hints for weapons in the Weapons tab
+- **Power Armor**, including the Wanderer's Guide suits
 
-- Help ▸ Check for Updates… compares with the latest release on GitHub and downloads the new version (installer or
-  portable zip, checksum checked) into your download folder
-- Added entries show up in the window behind the Add dialog at once
-
-**Release 1.5.0**
-
-- Perk bonuses computed into the weapon values (situational perks as hints per weapon)
-- Rules window: books per character, house rules (first one: armor helmets count as headgear)
-- Several characters open at once, each in its own tab
-- GM compendium: equipment catalogs, character rules, roll tables and a party overview with its own party file
-- Scavenging in the compendium: search a location by the book (AP, Luck, loot tables with links) and loot defeated NPCs
-- Initiative lowered by carry load everywhere
-- Status on a slide panel with a floating button (Settings: Status as Tab brings the tab back)
-
-**Planned next**
-
-- Custom weapons that use Athletics and AGI (bows)
-- Check the Tag skill items of robots (an Assaultron currently gets Casual Clothing through Athletics)
-- Show book hints for weapons in the Weapons tab (today they appear in the Gear tab)
-- **Power Armor**, including the Wanderer's Guide suits (Excavator, Hellcat, T-65)
-- Developer documentation: architecture overview and flow diagrams
-
-**Maintenance**
-
-- Remaining static analysis findings
-- Jackson 3 migration, once Jackson 2 is no longer maintained
-
-**To be decided**
-
-- Text export next to the PDF sheet
-- Wanderer's Guide vehicles, crafting and GM creature rules (do they belong in a character builder?)
-
-**Nice to have**
-
-- Equipment sets: named loadouts to switch between (e.g. "combat", "town")
-- Picture of the weapon type with its mod slots around it
-- Compendium: add entries to a character, NPC stat blocks, export
-- Scavenging: transfer finds to a character, prepared locations of Winter of Atom and Wanderer's Guide as presets
-
-**Not planned:** other books such as Settler's Guide or Royal Flush (the legacy import still accepts their
-names and reports what it skips).
+Later, maybe: equipment sets to switch between, a text export, adding compendium entries to a character.
+Not planned: other books such as Settler's Guide or Royal Flush.
 
 ## Download and installation
 
 Get the latest version from the [Releases](https://github.com/GrimReaper84/Fallout2d20-Character-Builder/releases)
-page. Every package contains its own Java runtime – nothing else needs to be installed.
+page. Every package brings its own Java runtime – nothing else needs to be installed.
 
 | System | Installer | Portable |
 |---|---|---|
@@ -95,76 +49,49 @@ page. Every package contains its own Java runtime – nothing else needs to be i
 
 The packages are not code-signed, so your system may warn you the first time:
 
-- **Windows:** SmartScreen shows "Windows protected your PC" → *More info* → *Run anyway*. The installer
-  needs no administrator rights.
-- **macOS:** the app is blocked at first start → right-click the app → *Open*, or allow it under
-  *System Settings → Privacy & Security*.
-- **Linux:** install with `sudo apt install ./fallout2d20-character-builder_<version>_amd64.deb`; the app
-  appears in the menu under *Games*.
+- **Windows:** "Windows protected your PC" → *More info* → *Run anyway*. No administrator rights needed.
+- **macOS:** right-click the app → *Open*, or allow it under *System Settings → Privacy & Security*.
+- **Linux:** `sudo apt install ./fallout2d20-character-builder_<version>_amd64.deb`; the app appears under *Games*.
 
 Portable zip: unpack it anywhere and start `bin/Fallout2d20CharacterBuilder` (`.bat` on Windows).
 
-## Building from source
+## For developers
 
 Requires JDK 25.
 
 ```bash
 ./gradlew build      # compile and run the tests
-./gradlew run        # start the application
+./gradlew run        # start the application (with the Beta menu)
 ./gradlew jpackage   # installer for the current OS (build/jpackage)
 ./gradlew jlinkZip   # portable zip for the current OS (build/portable)
 ```
 
-Development runs (`./gradlew run`) show an extra **Beta** menu that opens test characters from
-`src/test/resources/samples` (and the legacy fixtures from `src/test/resources/legacy`) as unsaved copies.
-Release builds never show it. To get it in an IDE run configuration, add
-`-Dcharbuilder.beta=src/test/resources`. `./gradlew generateSamples` recreates the generated samples
-after a save format change; other `.json` files in the folder are left alone.
+**Beta menu:** development runs show an extra menu with test characters, the legacy import fixtures and every path
+of the update check. Release builds never show it; in an IDE add `-Dcharbuilder.beta=src/test/resources`.
+`./gradlew generateSamples` recreates the generated samples after a save format change.
 
-## Contributing
+**Contributing:** the project is developed with [Claude Code](https://claude.com/claude-code). The rules are part
+of the repository: [`CLAUDE.md`](CLAUDE.md), [`.claude/project-rules.md`](.claude/project-rules.md) and
+[`DECISIONS.md`](DECISIONS.md). The workflow skills come as plugins from the
+[`SkillLibrary`](https://github.com/GrimReaper84/SkillLibrary); Claude Code offers to install them when you trust
+the folder.
 
-The project is developed with [Claude Code](https://claude.com/claude-code), and everyone works from the same
-rules, which are part of this repository:
+The rulebooks are the source of truth and stay out of the repository for copyright reasons. Put your own PDFs into
+`docs/rulebooks/` (gitignored) as `core_rulebook.pdf`, `winter_of_atom.pdf` and `wanderers_guide.pdf`, then create
+the text files with `pdftotext` (poppler-utils):
 
-- [`CLAUDE.md`](CLAUDE.md): project overview, loaded automatically
-- [`.claude/project-rules.md`](.claude/project-rules.md): workflow settings, code conventions, building
-  blocks, UI conventions
-- the workflow skills (analysis, plan, implementation, review, catalog extraction) come as Claude Code plugins
-  from the skill library [`SkillLibrary`](https://github.com/GrimReaper84/SkillLibrary). The project's
-  `.claude/settings.json` registers it as the marketplace `skill-library` and enables the plugins: when you
-  trust the folder, Claude Code offers to install them (or run `/plugin marketplace add GrimReaper84/SkillLibrary`
-  yourself)
+```bash
+for book in core_rulebook winter_of_atom wanderers_guide; do
+  pdftotext -enc UTF-8 "$book.pdf" "$book.txt"
+  pdftotext -enc UTF-8 -layout "$book.pdf" "${book}_layout.txt"
+done
+```
 
-Local setup:
+Never copy rules text into tracked files: only values, page references and short descriptions in your own words.
 
-1. Install JDK 25 and check that `./gradlew build` passes.
-2. The rulebooks are the source of truth, and they stay out of the repository for copyright reasons. Put your
-   own PDFs into `docs/rulebooks/` as `core_rulebook.pdf`, `winter_of_atom.pdf` and `wanderers_guide.pdf`, then
-   create the text files with `pdftotext` (poppler-utils) in that folder:
-
-   ```bash
-   for book in core_rulebook winter_of_atom wanderers_guide; do
-     pdftotext -enc UTF-8 "$book.pdf" "$book.txt"
-     pdftotext -enc UTF-8 -layout "$book.pdf" "${book}_layout.txt"
-   done
-   ```
-
-3. Optional: put personal notes for Claude into `CLAUDE.local.md` (gitignored).
-
-`docs/` is gitignored; plans and analyses are created there per developer. Never copy rules text into tracked
-files: only values, page references and short descriptions in your own words.
-
-## Releasing
-
-1. Set the version in `gradle.properties` (e.g. `version=1.1.0`) and commit. Use plain numbers
-   (`MAJOR.MINOR.PATCH`, no `-SNAPSHOT`): MSI and macOS installers require a numeric version, and a test
-   checks it.
-2. Create and push the tag `v1.1.0` (`git tag v1.1.0`, then `git push origin v1.1.0`).
-3. GitHub Actions builds the packages on Windows, Linux and macOS and creates a **draft** release.
-   Review it and publish.
-
-The release workflow can also be started by hand (*Actions → Release → Run workflow*); it then only builds
-the packages as workflow artifacts.
+**Releasing:** set a plain version (`MAJOR.MINOR.PATCH`) in `gradle.properties`, commit, then push the tag
+(`git tag v1.6.0`, `git push origin v1.6.0`). GitHub Actions builds the packages for all three systems and creates
+a draft release to review and publish.
 
 ## How this project was made
 

@@ -11,7 +11,7 @@ Its save files must still import. The rulebooks are the source of truth.
 
 Supported books: Core Rulebook (`CRB`), Winter of Atom (`WOA`), Wanderer's Guide (`WG`).
 
-The roadmap is in `README.md`, the setup for new contributors in its "Contributing" section. Design decisions with
+The roadmap is in `README.md`, the setup for new contributors in its "For developers" section. Design decisions with
 their reasons are in `DECISIONS.md`.
 
 ## Build & Run
@@ -45,7 +45,7 @@ of project artifacts.)
 ## Local documentation (`docs/`, gitignored)
 
 `docs/` is never committed and exists per developer. It contains copyrighted material and working notes.
-Everyone provides their own rulebooks (README, "Contributing"); plans and analyses are created as needed:
+Everyone provides their own rulebooks (README, "For developers"); plans and analyses are created as needed:
 
 | What | Path |
 |---|---|
