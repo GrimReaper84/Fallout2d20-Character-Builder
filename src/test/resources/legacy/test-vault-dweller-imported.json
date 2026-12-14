@@ -1,0 +1,277 @@
+{
+  "format" : "fallout2d20-character-builder",
+  "formatVersion" : 1,
+  "savedWith" : "1.5.0",
+  "name" : "Test Vault Dweller",
+  "origin" : {
+    "id" : "vault-dweller",
+    "legacyName" : "Vault Dweller"
+  },
+  "level" : 3,
+  "xp" : 340,
+  "creationComplete" : true,
+  "startingTagSkills" : [ "medicine", "melee-weapons", "science", "survival" ],
+  "books" : [ "CRB", "WOA", "WG" ],
+  "attributeAllocation" : {
+    "str" : 0,
+    "per" : 0,
+    "end" : 0,
+    "cha" : 0,
+    "int" : 0,
+    "agi" : 0,
+    "lck" : 0
+  },
+  "skills" : {
+    "athletics" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "barter" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "big-guns" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "energy-weapons" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "explosives" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "lockpick" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "medicine" : {
+      "tagged" : true,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "melee-weapons" : {
+      "tagged" : true,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "pilot" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "repair" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "science" : {
+      "tagged" : true,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "small-guns" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "sneak" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "speech" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "survival" : {
+      "tagged" : true,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "throwing" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    },
+    "unarmed" : {
+      "tagged" : false,
+      "creationRanks" : 0,
+      "advancementRanks" : 0,
+      "stagedRanks" : 0
+    }
+  },
+  "traits" : [ ],
+  "perks" : [ {
+    "ref" : {
+      "id" : "medic",
+      "legacyName" : "Medic"
+    },
+    "rank" : 1,
+    "importedRanks" : 1,
+    "attributeChoices" : [ ],
+    "skillChoices" : [ ],
+    "stagedRanks" : 0
+  }, {
+    "ref" : {
+      "id" : "intense-training",
+      "legacyName" : "Intense Training"
+    },
+    "rank" : 1,
+    "importedRanks" : 1,
+    "attributeChoices" : [ "per" ],
+    "skillChoices" : [ ],
+    "stagedRanks" : 0
+  }, {
+    "ref" : {
+      "id" : "chemist",
+      "legacyName" : "Chemist"
+    },
+    "rank" : 1,
+    "importedRanks" : 1,
+    "attributeChoices" : [ ],
+    "skillChoices" : [ ],
+    "stagedRanks" : 0
+  } ],
+  "progression" : {
+    "pendingSkillRanks" : 0,
+    "pendingPerks" : 0
+  },
+  "vitals" : {
+    "rads" : 0,
+    "radiationPoints" : 0,
+    "luckPoints" : 5
+  },
+  "startingEquipment" : {
+    "pack" : {
+      "id" : "vault-tec-resident",
+      "legacyName" : "Vault-Tec Resident"
+    },
+    "choices" : [ ],
+    "freeArms" : false
+  },
+  "weapons" : [ {
+    "ref" : {
+      "id" : "10mm-pistol"
+    },
+    "quantity" : 1
+  }, {
+    "ref" : {
+      "id" : "switchblade"
+    },
+    "quantity" : 1
+  }, {
+    "ref" : {
+      "id" : "machete"
+    },
+    "quantity" : 1
+  } ],
+  "ammunition" : {
+    "10mm" : 12
+  },
+  "apparel" : [ {
+    "ref" : {
+      "id" : "vault-jumpsuit"
+    }
+  }, {
+    "ref" : {
+      "id" : "raider-chest-piece"
+    }
+  }, {
+    "ref" : {
+      "id" : "lab-coat"
+    },
+    "carried" : true
+  } ],
+  "items" : [ {
+    "ref" : {
+      "id" : "purified-water"
+    },
+    "quantity" : 3
+  }, {
+    "ref" : {
+      "id" : "pip-boy"
+    },
+    "quantity" : 1
+  }, {
+    "ref" : {
+      "id" : "stimpak"
+    },
+    "quantity" : 2
+  }, {
+    "ref" : {
+      "id" : "mentats"
+    },
+    "quantity" : 1
+  }, {
+    "ref" : {
+      "id" : "iguana-on-a-stick"
+    },
+    "quantity" : 1
+  }, {
+    "ref" : {
+      "id" : "first-aid-kit"
+    },
+    "quantity" : 1
+  } ],
+  "caps" : 30,
+  "legacyBaseline" : {
+    "attributes" : {
+      "str" : 4,
+      "per" : 6,
+      "end" : 6,
+      "cha" : 6,
+      "int" : 8,
+      "agi" : 5,
+      "lck" : 6
+    },
+    "skills" : {
+      "athletics" : 2,
+      "barter" : 1,
+      "big-guns" : 0,
+      "energy-weapons" : 1,
+      "explosives" : 0,
+      "lockpick" : 1,
+      "medicine" : 5,
+      "melee-weapons" : 3,
+      "pilot" : 0,
+      "repair" : 2,
+      "science" : 3,
+      "small-guns" : 3,
+      "sneak" : 2,
+      "speech" : 2,
+      "survival" : 2,
+      "throwing" : 0,
+      "unarmed" : 0
+    }
+  },
+  "legacyImport" : {
+    "sourceSchemaVersion" : 2,
+    "importedOn" : "2026-12-09",
+    "payload" : { }
+  }
+}

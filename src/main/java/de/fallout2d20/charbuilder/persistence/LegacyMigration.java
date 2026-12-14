@@ -106,12 +106,14 @@ public final class LegacyMigration {
     long extra = questions.tags().stream()
         .filter(question -> choices.tagSources().get(question.skill()) == TagSource.ORIGIN_EXTRA).count();
     if (extra != questions.originExtraTags()) {
-      missing.add("Choose which Tag skill comes from the origin.");
+      missing.add("Mark exactly " + questions.originExtraTags() + " Tag skill as Origin, the extra one the origin"
+          + " granted (marked now: " + extra + ").");
     }
     long perk = questions.tags().stream()
         .filter(question -> choices.tagSources().get(question.skill()) == TagSource.PERK).count();
     if (perk != questions.perkTags()) {
-      missing.add("Choose " + questions.perkTags() + " Tag skill(s) for Tag!.");
+      missing.add("Mark exactly " + questions.perkTags() + " Tag skill(s) as Tag! perk, the one(s) the perk tagged"
+          + " (marked now: " + perk + ").");
     }
     for (AttributeQuestion question : questions.traits()) {
       check(question, choices.traitAttributes().get(question.id()), missing);

@@ -1,5 +1,6 @@
 package de.fallout2d20.charbuilder.view.dialog;
 
+import de.fallout2d20.charbuilder.catalog.origin.OriginData;
 import de.fallout2d20.charbuilder.model.character.Attribute;
 import de.fallout2d20.charbuilder.model.character.PlayerCharacter;
 import de.fallout2d20.charbuilder.model.character.Skill;
@@ -15,10 +16,12 @@ import de.fallout2d20.charbuilder.persistence.ValueComparison;
 import de.fallout2d20.charbuilder.view.Layouts;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
@@ -26,11 +29,17 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -43,9 +52,12 @@ import org.tbee.javafx.scene.layout.MigPane;
  */
 public final class LegacyMigrationDialog {
 
-  /** Fixed for all pages: the window does not grow when Next shows the larger comparison. */
+  /**
+   * Fixed for all pages: the window does not grow when Next shows the larger comparison. The height is the smallest
+   * one; page 1 raises it to what its questions need ({@link #fitToFirstPage()}).
+   */
   private static final double WIDTH = 780;
-  private static final double HEIGHT = 680;
+  private static final double HEIGHT = 350;
   private static final @NonNull String HINT_STYLE = "-fx-text-fill: #a35200;";
   private static final @NonNull String DIFFERS_STYLE = "-fx-text-fill: #b00020; -fx-font-weight: bold;";
   private static final @NonNull String HEADING_STYLE = "-fx-font-weight: bold;";
@@ -55,7 +67,8 @@ public final class LegacyMigrationDialog {
   private final @NonNull Consumer<String> open;
   private final @NonNull MigrationQuestions questions;
   private final @NonNull Dialog<ButtonType> dialog = new Dialog<>();
-  private final @NonNull Map<Skill, ComboBox<TagSource>> tagBoxes = new EnumMap<>(Skill.class);
+  /** Per Tag skill the radio buttons of its possible sources; kept across pages, so Back shows the choice. */
+  private final @NonNull Map<Skill, ToggleGroup> tagGroups = new EnumMap<>(Skill.class);
   private final @NonNull Map<String, List<ComboBox<Attribute>>> traitBoxes = new LinkedHashMap<>();
   private final @NonNull Map<String, List<ComboBox<Attribute>>> perkBoxes = new LinkedHashMap<>();
   private final @NonNull Label missing = new Label();
@@ -84,7 +97,7 @@ public final class LegacyMigrationDialog {
       show(page + 1);
     });
     missing.setStyle(HINT_STYLE);
-    missing.setWrapText(true);
+    wrap(missing);
   }
 
   /**
@@ -97,12 +110,46 @@ public final class LegacyMigrationDialog {
       @NonNull Consumer<String> open) {
     LegacyMigrationDialog wizard = new LegacyMigrationDialog(owner, character, open);
     wizard.show(0);
+    wizard.fitToFirstPage();
     Optional<ButtonType> answer = wizard.dialog.showAndWait();
     MigrationResult converted = wizard.result;
     if (answer.isEmpty() || !wizard.convert.equals(answer.get()) || converted == null) {
       return Optional.empty();
     }
     return Optional.of(converted.converted());
+  }
+
+  /**
+   * Makes page 1 fit: before the dialog opens, it is laid out once at its real width, so the wrapped texts
+   * (explanation, hints) get their real line count; what page 1 then needs becomes the dialog's start height (at least
+   * {@link #HEIGHT}) and the minimum of the dialog and of its window. Called once, while page 1 is shown.
+   */
+  private void fitToFirstPage() {
+    DialogPane pane = dialog.getDialogPane();
+    if (!(pane.getContent() instanceof Region content)) {
+      return;
+    }
+    pane.applyCss();
+    pane.resize(WIDTH, HEIGHT);
+    pane.layout();
+    double needed = pane.getHeight() - content.getHeight() + content.prefHeight(content.getWidth());
+    pane.setMinHeight(needed);
+    pane.setPrefHeight(Math.max(HEIGHT, needed));
+    dialog.setOnShown(_ -> {
+      if (pane.getScene().getWindow() instanceof Stage stage) {
+        // The window's minimum is the pane's plus its decorations (title bar, borders).
+        stage.setMinHeight(needed + stage.getHeight() - pane.getScene().getHeight());
+      }
+    });
+  }
+
+  /**
+   * Wraps a text and keeps all its lines: a layout short of room would otherwise squeeze it to one line ending in
+   * "…" instead of clipping the page.
+   */
+  private static void wrap(@NonNull Label label) {
+    label.setWrapText(true);
+    label.setMinHeight(Region.USE_PREF_SIZE);
   }
 
   /** Shows a page; going to page 2 or 3 recalculates the candidate from the current choices. */
@@ -145,28 +192,79 @@ public final class LegacyMigrationDialog {
     VBox page1 = new VBox(Layouts.GAP);
     Label intro = new Label("The old app saved only the final values. To keep them exactly, tell where each Tag"
         + " skill comes from and which attributes the traits and perks below raised.");
-    intro.setWrapText(true);
+    wrap(intro);
     page1.getChildren().add(intro);
     if (questions.isEmpty()) {
       page1.getChildren().add(new Label("Nothing to choose for this character."));
       return page1;
     }
-    MigPane form = Layouts.dialogForm();
-    for (TagQuestion question : questions.tags()) {
-      ComboBox<TagSource> box = tagBoxes.computeIfAbsent(question.skill(), _ -> {
-        ComboBox<TagSource> created = new ComboBox<>();
-        created.getItems().setAll(question.options());
-        created.setValue(TagSource.FREE);
-        created.valueProperty().addListener((_, _, _) -> updateMissing());
-        return created;
-      });
-      form.add(new Label(question.skill().displayName() + " (Tag)"));
-      form.add(box);
+    if (!questions.tags().isEmpty()) {
+      page1.getChildren().addAll(tagSourcesExplained(), tagTable());
     }
+    MigPane form = Layouts.dialogForm();
     attributeRows(form, questions.traits(), traitBoxes);
     attributeRows(form, questions.perks(), perkBoxes);
     page1.getChildren().addAll(form, missing);
     return page1;
+  }
+
+  /** What the Tag sources in the table's columns mean; only the sources that occur for this character. */
+  private @NonNull Node tagSourcesExplained() {
+    Set<TagSource> sources = EnumSet.noneOf(TagSource.class);
+    questions.tags().forEach(question -> sources.addAll(question.options()));
+    List<String> lines = new ArrayList<>();
+    lines.add("• Free Tag: one of the three Tag skills every character picks at creation (CRB p. 58); the Educated"
+        + " trait adds one (CRB p. 56).");
+    if (sources.contains(TagSource.ORIGIN_EXTRA)) {
+      String origin = character.getOriginData().map(OriginData::name).orElse("The origin");
+      lines.add("• Origin: " + origin + " grants one more Tag skill on top of these, from the skills it allows.");
+    }
+    if (sources.contains(TagSource.PERK)) {
+      lines.add("• Tag! perk: a skill tagged later with the Tag! perk (CRB p. 73).");
+    }
+    lines.add("A Tag skill works the same whatever its source. The source only decides what it counts against, so"
+        + " the converted character adds up like a new one.");
+    Label explained = new Label(String.join("\n", lines));
+    wrap(explained);
+    return explained;
+  }
+
+  /**
+   * One row per Tag skill with a radio button per possible source; the columns are the sources that occur for this
+   * character (usually Free Tag and Origin). A source a skill cannot have leaves its cell empty.
+   */
+  private @NonNull Node tagTable() {
+    Set<TagSource> columns = EnumSet.noneOf(TagSource.class);
+    questions.tags().forEach(question -> columns.addAll(question.options()));
+    MigPane table = Layouts.table(1 + columns.size());
+    heading(table, "Tag skill");
+    for (TagSource source : columns) {
+      heading(table, source.toString());
+    }
+    for (TagQuestion question : questions.tags()) {
+      ToggleGroup group = tagGroups.computeIfAbsent(question.skill(), _ -> sourceGroup(question));
+      table.add(new Label(question.skill().displayName()));
+      for (TagSource source : columns) {
+        Toggle radio = group.getToggles().stream().filter(toggle -> toggle.getUserData() == source).findFirst()
+            .orElse(null);
+        table.add(radio instanceof RadioButton button ? button : new Label());
+      }
+    }
+    return table;
+  }
+
+  /** The radio buttons of a Tag skill's sources, Free Tag selected. */
+  private @NonNull ToggleGroup sourceGroup(@NonNull TagQuestion question) {
+    ToggleGroup group = new ToggleGroup();
+    for (TagSource source : question.options()) {
+      RadioButton button = new RadioButton();
+      button.setUserData(source);
+      button.setAccessibleText(question.skill().displayName() + ": " + source);
+      button.setToggleGroup(group);
+      button.setSelected(source == TagSource.FREE);
+    }
+    group.selectedToggleProperty().addListener((_, _, _) -> updateMissing());
+    return group;
   }
 
   private void attributeRows(@NonNull MigPane form, @NonNull List<AttributeQuestion> attributeQuestions,
@@ -195,9 +293,8 @@ public final class LegacyMigrationDialog {
 
   private @NonNull MigrationChoices choices() {
     Map<Skill, TagSource> tags = new EnumMap<>(Skill.class);
-    tagBoxes.forEach((skill, box) -> {
-      TagSource source = box.getValue();
-      if (source != null) {
+    tagGroups.forEach((skill, group) -> {
+      if (group.getSelectedToggle() instanceof Toggle selected && selected.getUserData() instanceof TagSource source) {
         tags.put(skill, source);
       }
     });
@@ -226,7 +323,8 @@ public final class LegacyMigrationDialog {
   /** Next only when every choice is made (user decision: the choices are mandatory). */
   private void updateMissing() {
     List<String> open = LegacyMigration.missing(questions, choices());
-    missing.setText(String.join("\n", open));
+    missing.setText("Next stays locked until this is done:\n"
+        + String.join("\n", open.stream().map(line -> "• " + line).toList()));
     missing.setVisible(!open.isEmpty());
     dialog.getDialogPane().lookupButton(next).setDisable(page == 0 && !open.isEmpty());
   }
@@ -244,7 +342,7 @@ public final class LegacyMigrationDialog {
         : "Some values change; they are marked in red.")
         + " \"Imported\" is the value in the old file, \"Converted\" the value after Convert, and \"Built from\""
         + " shows how the regular character adds it up.");
-    intro.setWrapText(true);
+    wrap(intro);
     MigPane table = Layouts.table(4);
     heading(table, "", "Imported", "Converted", "Built from");
     rows(table, current.attributes());
@@ -274,10 +372,10 @@ public final class LegacyMigrationDialog {
     Label heading = new Label(title);
     heading.setStyle(HEADING_STYLE);
     Label explanation = new Label(meaning);
-    explanation.setWrapText(true);
+    wrap(explanation);
     Label content = new Label(String.join("\n", lines.stream().map(line -> "• " + line).toList()));
     content.setStyle(HINT_STYLE);
-    content.setWrapText(true);
+    wrap(content);
     page.getChildren().addAll(heading, explanation, content);
   }
 
@@ -313,14 +411,14 @@ public final class LegacyMigrationDialog {
     Label what = new Label("After Convert the character is a regular one: the \"(legacy)\" and \"(imported)\""
         + " marks disappear, the Tag sources and attribute choices count like in a new character, and every rule"
         + " applies as usual. The change is saved with the next Save; closing without saving keeps the file as it is.");
-    what.setWrapText(true);
+    wrap(what);
     page3.getChildren().add(what);
     if (current.removed().isEmpty()) {
       page3.getChildren().add(new Label("The import left no other legacy data behind."));
     } else {
       Label removed = new Label("This legacy data, which no part of the app uses, will be removed:\n"
           + String.join("\n", current.removed().stream().map(line -> "• " + line).toList()));
-      removed.setWrapText(true);
+      wrap(removed);
       removed.setStyle(HINT_STYLE);
       page3.getChildren().add(removed);
     }

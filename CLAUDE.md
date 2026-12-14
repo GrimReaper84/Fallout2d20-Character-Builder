@@ -62,6 +62,10 @@ references (`CRB p. 61`) and short descriptions in your own words.
 
 Personal settings go into `CLAUDE.local.md` (gitignored, loaded automatically). The fixtures in
 `src/test/resources/legacy` cover the legacy import; the old app itself is not needed for development.
+Besides the legacy files (`test-v1.json` unversioned, `test-survivor-v2.json` with `schemaVersion: 2`) the folder
+holds `test-vault-dweller-imported.json`: an already imported character in the own format, as 1.5.0 saved it, with
+its legacy remnants (`legacyBaseline`, `legacyImport`), for the conversion wizard (Character ▸ Convert Legacy
+Character…). All of them show up in the Beta menu under "Legacy imports".
 
 ## Planned architecture
 

@@ -8,11 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import de.fallout2d20.charbuilder.model.character.Attribute;
-import de.fallout2d20.charbuilder.model.character.CatalogRef;
-import de.fallout2d20.charbuilder.model.character.PerkSelection;
-import de.fallout2d20.charbuilder.model.character.PlayerCharacter;
-import de.fallout2d20.charbuilder.model.character.Skill;
+import de.fallout2d20.charbuilder.model.character.*;
 import de.fallout2d20.charbuilder.model.character.derived.DerivedStats;
 import de.fallout2d20.charbuilder.persistence.legacy.LegacyCharacterImporter;
 import java.io.InputStream;
@@ -44,7 +40,7 @@ class LegacyMigrationTest {
     PlayerCharacter converted = result.converted();
     assertFalse(converted.isLegacyImport());
     assertNull(converted.getLegacyImport());
-    assertTrue(converted.getTraits().stream().noneMatch(trait -> trait.imported()));
+    assertTrue(converted.getTraits().stream().noneMatch(TraitSelection::imported));
     assertTrue(converted.getPerks().stream().allMatch(perk -> perk.importedRanks() == 0));
     assertTrue(converted.abilities().skillState(Skill.REPAIR).tagged());
   }
@@ -150,7 +146,8 @@ class LegacyMigrationTest {
     MigrationResult result = LegacyMigration.candidate(legacy, choices);
 
     assertEquals(1, questions.perkTags());
-    assertEquals(List.of("Choose 1 Tag skill(s) for Tag!."), LegacyMigration.missing(questions,
+    assertEquals(List.of("Mark exactly 1 Tag skill(s) as Tag! perk, the one(s) the perk tagged (marked now: 0)."),
+        LegacyMigration.missing(questions,
         MigrationChoices.NONE));
     assertTrue(LegacyMigration.missing(questions, choices).isEmpty());
     assertTrue(result.valuesKept(), () -> differences(result));
@@ -205,12 +202,48 @@ class LegacyMigrationTest {
 
     assertEquals(List.of(Skill.SCIENCE), questions.tags().stream().map(TagQuestion::skill).toList(),
         "only Science is one of the origin's options");
-    assertEquals(List.of("Choose which Tag skill comes from the origin."),
+    assertEquals(List.of("Mark exactly 1 Tag skill as Origin, the extra one the origin granted (marked now: 0)."),
         LegacyMigration.missing(questions, MigrationChoices.NONE));
     assertTrue(result.valuesKept(), () -> differences(result));
     assertEquals(Skill.SCIENCE, result.converted().getOriginChoices().tagSkill());
     assertFalse(result.converted().abilities().skillState(Skill.SCIENCE).tagged());
     assertTrue(result.converted().abilities().isTaggedByOrigin(Skill.SCIENCE));
+  }
+
+  /**
+   * A real import saved by 1.5.0 (anonymized; also in the Beta menu's legacy list): a Vault Dweller with four Tag
+   * skills, one of them the origin's extra one, and Intense Training whose attribute is already known.
+   */
+  @Test
+  void importedVaultDwellerAsksForTheOriginTagSkillAndKeepsItsValues() throws Exception {
+    PlayerCharacter imported = new CharacterStore()
+        .load(Path.of("src/test/resources/legacy/test-vault-dweller-imported.json")).character();
+    MigrationQuestions questions = LegacyMigration.questions(imported);
+    // As the wizard offers it: Free Tag preselected, Intense Training's known attribute filled in.
+    MigrationChoices choices = new MigrationChoices(Map.of(Skill.MEDICINE, TagSource.ORIGIN_EXTRA), Map.of(),
+        Map.of("intense-training", List.of(Attribute.PERCEPTION)));
+
+    assertEquals(List.of(Skill.MEDICINE, Skill.MELEE_WEAPONS, Skill.SCIENCE, Skill.SURVIVAL),
+        questions.tags().stream().map(TagQuestion::skill).toList());
+    assertEquals(1, questions.originExtraTags());
+    assertEquals(0, questions.perkTags());
+    assertEquals(List.of(List.of(Attribute.PERCEPTION)),
+        questions.perks().stream().map(AttributeQuestion::known).toList());
+    assertTrue(LegacyMigration.missing(questions, choices).isEmpty());
+    MigrationResult result = LegacyMigration.candidate(imported, choices);
+    assertTrue(result.valuesKept(), () -> differences(result));
+  }
+
+  @Test
+  void onlyOneTagSkillCanComeFromTheOrigin() throws Exception {
+    PlayerCharacter legacy = legacy("Vault Dweller", Map.of(), "[]", "[]",
+        "{\"Science\": {\"tag\": true, \"rank\": 3}, \"Sneak\": {\"tag\": true, \"rank\": 2}}");
+    MigrationQuestions questions = LegacyMigration.questions(legacy);
+    MigrationChoices both = new MigrationChoices(
+        Map.of(Skill.SCIENCE, TagSource.ORIGIN_EXTRA, Skill.SNEAK, TagSource.ORIGIN_EXTRA), Map.of(), Map.of());
+
+    assertEquals(List.of("Mark exactly 1 Tag skill as Origin, the extra one the origin granted (marked now: 2)."),
+        LegacyMigration.missing(questions, both));
   }
 
   @Test
