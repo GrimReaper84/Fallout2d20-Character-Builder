@@ -12,7 +12,7 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import org.jspecify.annotations.NonNull;
 
-/** Entry point of the Fallout 2d20 character builder. */
+/** The JavaFX application of the Fallout 2d20 character builder; started by {@link Launcher}. */
 public class App extends Application {
 
   /**
@@ -42,9 +42,5 @@ public class App extends Application {
         stage.getIcons().add(new Image(in));
       }
     }
-  }
-
-  public static void main(String[] args) {
-    launch(args);
   }
 }

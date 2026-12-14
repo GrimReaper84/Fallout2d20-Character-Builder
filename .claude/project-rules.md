@@ -23,7 +23,7 @@ this file wins.
 ## 1. Project in one paragraph
 
 Character builder for **Fallout: The Roleplaying Game (2d20)** as a **JavaFX** desktop application
-(Java 25, Gradle, fully modular JPMS, Error Prone + NullAway, JUnit 5, Jackson, ControlsFX, MigLayout,
+(Java 25, Gradle, classpath app without JPMS, Error Prone + NullAway, JUnit 5, Jackson, ControlsFX, MigLayout,
 Ikonli). It started as a conceptual rebuild of an AI-generated TypeScript/Tauri app (v0.4.5) and has
 long outgrown it: new features are not derived from it, the rulebooks decide; only its save files
 must keep importing. Books in scope: Core Rulebook (`CRB`), Winter of Atom (`WOA`), Wanderer's Guide
@@ -105,12 +105,12 @@ must keep importing. Books in scope: Core Rulebook (`CRB`), Winter of Atom (`WOA
 
 - **Java 25** is the language level for the baseline's "modern Java" rule. `Math.clamp` only where its
   exception for min > max cannot occur; Jackson's `JsonNode.get(0)` stays (no sequenced methods there).
-- **JPMS:** a new package with FXML controllers needs `opens <pkg> to javafx.fxml`; packages read or
-  written by Jackson need `opens <pkg> to com.fasterxml.jackson.databind`, including packages of types
-  Jackson only reads *inside* a record (enums such as `Skill`, nested records). Exports only for what
-  other modules really need. Tests run on the classpath and cannot see a missing `opens`:
-  `ModuleOpensTest` checks it from the Jackson roots, so add new top-level Jackson types (new catalogs,
-  new save roots) to its `JACKSON_ROOTS`.
+- **No JPMS** (ADR-051): the app runs on the classpath, there is no `module-info`. The packaged runtime
+  holds only the JDK modules listed in `runtime.modules` in `build.gradle.kts`; code that needs another
+  JDK module (e.g. `java.instrument`, `jdk.httpserver`) adds it there. `./gradlew test` and `run` use the
+  full JDK; `./gradlew testRuntimeImage` runs the tests on the packages' runtime and catches a missing
+  module (CI and release workflow). A test that itself needs a JDK module the app does not (like
+  `DownloadTest` with `jdk.httpserver`) is excluded there in `build.gradle.kts`.
 - **Explicit nullness annotations (user preference):** every reference type in a signature carries
   jspecify `@NonNull` or `@Nullable`, although non-null is NullAway's default, so nullness is visible
   at a glance. Parameters, return types, fields and record components of **all** methods and
@@ -127,7 +127,7 @@ must keep importing. Books in scope: Core Rulebook (`CRB`), Winter of Atom (`WOA
 | Task | Model |
 |---|---|
 | Catalog entry | `catalog.origin.OriginData`: immutable record with `id`, `name`, `sources` (list of `catalog.Source` = `Book` + printed page) and structured effect fields; validated in the compact constructor; JSON fields marked `@JsonProperty(required = true)` |
-| Catalog loader | `catalog.origin.OriginCatalog` (also `catalog.trait.TraitCatalog`, `catalog.perk.PerkCatalog`; `catalog.equipment.EquipmentCatalog` loads several files – packs, Tag skill items, trinkets – and checks their completeness): static class, the only place its catalog is loaded (static field, loaded on first use), lookups `all()`/`byId()`/`available(books)`; reads via `catalog.CatalogReader.readList` (fails loudly on broken data); new catalog package needs `opens … to com.fasterxml.jackson.databind` |
+| Catalog loader | `catalog.origin.OriginCatalog` (also `catalog.trait.TraitCatalog`, `catalog.perk.PerkCatalog`; `catalog.equipment.EquipmentCatalog` loads several files – packs, Tag skill items, trinkets – and checks their completeness): static class, the only place its catalog is loaded (static field, loaded on first use), lookups `all()`/`byId()`/`available(books)`; reads via `catalog.CatalogReader.readList` (fails loudly on broken data) |
 | Selected catalog entry | record holding a `model.character.CatalogRef` (id + legacy name) plus its own state (ranks, choices), resolved through the catalog's `byId`; e.g. `PerkSelection`, `TraitSelection` |
 | Character aggregate | `model.character.PlayerCharacter` (aggregate root: origin, traits, perks, books, modes; edits touching several parts) with its facets `Abilities` (S.P.E.C.I.A.L., skills, Tags; one computing method per value: `attributeValue`, `skillRank` – extend these, do not add parallel ones), `Advancement` (level, XP, staged level-up), `Gear` (weapons, ammunition, apparel, items, caps), `StartingGear` (pack selection, sync into the gear), `Session` (vitals). Each facet owns its state and is reached by `character.<facet>()`; no delegate methods on the root; mode guards (`requireCreation` …) are package-private on the root. Built from stored parts with `PlayerCharacter.builder()` (defaults = new empty character) |
 | Standard layout | `view.Layouts`: presets `page()`, `fillingPage()`, `halves()`, `column()`, `row()`, `bare()`, `table(n)`, `tableWithGrowingLast(n)`, `wideTable(n)`, `details(extra)`, `dialogForm()`, cells `cell()`, `span(n)`, `top()`, `filling()`, `indented(n)`, `spaced()`, `sectionStart()`, spacing constants; typed MigLayout constraints (`LC`/`AC`/`CC`), no constraint strings in new views |
@@ -163,6 +163,7 @@ small and mention them in the result.
 |---|---|
 | Full verification | `./gradlew build` (compile + tests + Error Prone/NullAway) |
 | Fast compile check | `./gradlew compileJava -q` |
+| Packaged runtime | `./gradlew testRuntimeImage` (the tests on the runtime of the packages; after changes to dependencies, `runtime.modules` or code that may use a new JDK module) |
 | Test results | `build/test-results` |
 | Start the app | never (`./gradlew run`): the display is the user's real desktop |
 | Manual UI check | the user, with the Beta menu of `./gradlew run` (test characters from `src/test/resources/samples` and the legacy fixtures) |
@@ -185,7 +186,7 @@ small and mention them in the result.
 
 - Entry points: `App`, `MainWindowController`, `view.CharacterView`, `PlayerCharacter` and its facets,
   `persistence.CharacterStore`/`CharacterMapper`, `persistence.legacy.LegacyCharacterImporter`,
-  `module-info.java`.
+  `build.gradle.kts` (packaging, `runtime.modules`).
 - Also check the catalog JSON and the catalog reports for open questions.
 
 ### javafx-planner
@@ -198,17 +199,16 @@ small and mention them in the result.
 ### java-developer
 
 - Read before writing: `PlayerCharacter` and the affected facet, `CharacterMapper`,
-  `LegacyCharacterImporter` (if saved data is touched), `module-info.java` and `ModuleOpensTest`.
-- Test the legacy import against real legacy files; new top-level Jackson types go into
-  `ModuleOpensTest.JACKSON_ROOTS`.
+  `LegacyCharacterImporter` (if saved data is touched).
+- Test the legacy import against real legacy files.
 
 ### java-code-quality-reviewer
 
 - **Stored instead of computed derived values** (HP, defense, carry weight, DR …).
 - **Legacy import:** unknown names crash instead of being skipped and reported; legacy fields silently
   dropped without an `ImportWarning`.
-- **`module-info.java`:** packages opened/exported more widely than needed, or a missing `opens` that
-  only fails at runtime (FXML, Jackson); new Jackson root missing in `ModuleOpensTest`.
+- **JDK module missing in `runtime.modules`** (`build.gradle.kts`) for new code that uses one outside
+  the listed modules: it only fails in the packages.
 - **Missing explicit nullness annotations** in signatures (section 6).
 - **MigLayout constraint strings** in new views instead of `view.Layouts`.
 

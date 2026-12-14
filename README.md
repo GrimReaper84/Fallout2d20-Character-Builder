@@ -36,6 +36,8 @@ page. Planned next, in roughly this order:
 - **Power Armor**, including the Wanderer's Guide suits
 
 Later, maybe: equipment sets to switch between, a text export, adding compendium entries to a character.
+Before the move to Gradle 10: replace the packaging plugin `org.beryx.runtime` 2.0.1, which uses APIs that Gradle 10
+removes.
 Not planned: other books such as Settler's Guide or Royal Flush.
 
 ## Download and installation
@@ -65,7 +67,7 @@ Requires JDK 25.
 ./gradlew build      # compile and run the tests
 ./gradlew run        # start the application (with the Beta menu)
 ./gradlew jpackage   # installer for the current OS (build/jpackage)
-./gradlew jlinkZip   # portable zip for the current OS (build/portable)
+./gradlew runtimeZip # portable zip for the current OS (build/portable)
 ```
 
 **Beta menu:** development runs show an extra menu with test characters, the legacy import fixtures and every path

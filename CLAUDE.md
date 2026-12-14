@@ -19,16 +19,18 @@ their reasons are in `DECISIONS.md`.
 ```bash
 ./gradlew build        # Compile + test + checks (the verification step)
 ./gradlew test         # Run tests only
+./gradlew testRuntimeImage # The tests on the packages' Java runtime (CI and release run it)
 ./gradlew run          # Start the application
-./gradlew jlink        # Build a self-contained runtime image (build/image)
-./gradlew jlinkZip     # Zip of the runtime image
+./gradlew runtime      # Build a self-contained runtime image (build/image)
+./gradlew runtimeZip   # Zip of the runtime image (build/portable)
+./gradlew jpackage     # Installer for the current OS (build/jpackage)
 ```
 
 - **Java 25** (toolchain; JavaFX 25 LTS line), Gradle 9 with version catalog `gradle/libs.versions.toml`.
-- **Fully modular (JPMS):** module `de.fallout2d20.charbuilder`, main class
-  `de.fallout2d20.charbuilder.App`. New packages with FXML controllers must be
-  `opens ... to javafx.fxml`; packages deserialized by Jackson must be `opens ... to
-  com.fasterxml.jackson.databind`. Tests run on the classpath (no test `module-info`).
+- **Classpath application, no JPMS** (`DECISIONS.md`, ADR-051): no `module-info`; main class
+  `de.fallout2d20.charbuilder.Launcher`, which starts the JavaFX `App`. The packages come from
+  the Gradle plugin `org.beryx.runtime`: a jlinked runtime with the JDK modules listed in
+  `build.gradle.kts` (add one there when new code needs another JDK module), the app on the classpath.
 - Error Prone + NullAway (error level) on main code; jspecify `@NonNull`/`@Nullable` written
   explicitly on every reference type in signatures, private ones included (see project rules,
   section 6);

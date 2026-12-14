@@ -58,6 +58,17 @@ Copyright holder GrimReaper84; the README mentions the AI assistance.
 Fully JPMS with jlink/jpackage; JavaFX 25.0.4 matches the JDK, deliberately not the newest release.
 **Why:** Gradle supports modules natively with manageable friction, and jlink serves distribution. The LTS line stays
 supported.
+*Superseded by ADR-051 (2026-12-14) for "fully JPMS"; the Java 25 LTS line and JavaFX 25.0.4 stay.*
+
+### ADR-051: Classpath app in a jlinked runtime (2026-12-14)
+No `module-info`: the app and all libraries, JavaFX included, run on the classpath; `Launcher` starts `App`. The
+packages come from `org.beryx.runtime` (jlink for the JDK modules, which are declared, plus jpackage); file names and
+installer identities stay those of 1.7.0. JavaFX logs an "unsupported configuration" warning on the console.
+**Why:** JPMS gave a single desktop app no real benefit but a class of errors that only showed in the packages: PDFBox and
+the other non-modular libraries went into a generated merged module whose detected requires differed per OS, and 1.7.0
+lost `java.desktop` on macOS, so the PDF export failed there. Tests already ran on the classpath; now the packages do too.
+Chosen over JavaFX from a JDK that bundles it (would tie the build to such a JDK) and JavaFX jars on the module path (most
+per-OS launcher options).
 
 ### ADR-010: Stay on Jackson 2 for now (2026-10-19)
 The move to Jackson 3 waits (roadmap).

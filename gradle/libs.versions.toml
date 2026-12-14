@@ -1,7 +1,7 @@
 [versions]
 javafx-runtime = "25.0.4"
 javafx-plugin = "0.1.0"
-jlink-plugin = "4.1.1"
+runtime-plugin = "2.0.1"
 errorprone-plugin = "5.1.1"
 jspecify = "1.0.1"
 jackson = "2.22.4"
@@ -29,5 +29,5 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 
 [plugins]
 javafx = { id = "org.openjfx.javafxplugin", version.ref = "javafx-plugin" }
-jlink = { id = "org.beryx.jlink", version.ref = "jlink-plugin" }
+runtime = { id = "org.beryx.runtime", version.ref = "runtime-plugin" }
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }

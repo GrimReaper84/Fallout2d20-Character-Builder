@@ -16,4 +16,4 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v5
       - name: Build and test
-        run: ./gradlew build
+        run: ./gradlew build testRuntimeImage

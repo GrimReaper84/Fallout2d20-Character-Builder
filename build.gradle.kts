@@ -4,7 +4,7 @@ plugins {
     java
     application
     alias(libs.plugins.javafx)
-    alias(libs.plugins.jlink)
+    alias(libs.plugins.runtime)
     alias(libs.plugins.errorprone)
 }
 
@@ -21,9 +21,9 @@ java {
     }
 }
 
+// Classpath application, no module-info (ADR-051): Launcher starts the JavaFX App.
 application {
-    mainModule.set("de.fallout2d20.charbuilder")
-    mainClass.set("de.fallout2d20.charbuilder.App")
+    mainClass.set("de.fallout2d20.charbuilder.Launcher")
     applicationName = "Fallout2d20CharacterBuilder"
 }
 
@@ -52,8 +52,6 @@ dependencies {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
-    // The module name keeps the digits of "fallout2d20" (user decision 2026-10-17).
-    options.compilerArgs.add("-Xlint:-module")
     options.errorprone {
         option("NullAway:AnnotatedPackages", "de.fallout2d20")
         option("NullAway:ExcludedFieldAnnotations", "javafx.fxml.FXML")
@@ -69,11 +67,31 @@ tasks.named<JavaCompile>("compileTestJava") {
     }
 }
 
-tasks.test {
+val osName: String = System.getProperty("os.name").lowercase()
+
+tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     // Java preferences written by tests (view state) go to the build folder, not the user's real ones
     // (honoured by the file-based backend on Linux and macOS).
     systemProperty("java.util.prefs.userRoot", layout.buildDirectory.dir("test-prefs").get().asFile.absolutePath)
+}
+
+// The tests again, on the Java runtime of the packages (build/image, the same jlink output as in the installers) instead
+// of the full JDK: a JDK module missing in runtime.modules fails here and not only in the packages (1.7.0: PDF export on
+// macOS). Run by the CI and release workflows.
+tasks.register<Test>("testRuntimeImage") {
+    group = "verification"
+    description = "Runs the tests with the Java runtime of the packages."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    // Serves its downloads from a local server in jdk.httpserver, a module only the test needs.
+    filter {
+        excludeTestsMatching("de.fallout2d20.charbuilder.update.DownloadTest")
+    }
+    // The image as input: a changed module list must run the tests again.
+    inputs.files(tasks.named("runtime"))
+    val javaExe = if (osName.contains("win")) "java.exe" else "java"
+    executable = layout.buildDirectory.file("image/bin/$javaExe").get().asFile.absolutePath
 }
 
 // Version for the About dialog, read by AppInfo.
@@ -94,8 +112,6 @@ sourceSets.main {
     resources.srcDir(generateVersionResource)
 }
 
-val osName: String = System.getProperty("os.name").lowercase()
-
 // The deb takes its icon from a jpackage resource folder (see the jpackage block below).
 val linuxIconDir = layout.buildDirectory.dir("jpackage-resources")
 val prepareLinuxIcon = tasks.register<Copy>("prepareLinuxIcon") {
@@ -106,19 +122,26 @@ val prepareLinuxIcon = tasks.register<Copy>("prepareLinuxIcon") {
     rename { "${application.applicationName}.png" }
 }
 
-jlink {
+// Runtime image: a jlinked JRE with the app and its libraries on the classpath (ADR-051).
+runtime {
     // Portable zip per OS (and architecture on macOS), e.g. Fallout2d20CharacterBuilder-1.0.0-linux.zip.
     imageZip.set(layout.buildDirectory.file(
         "portable/${application.applicationName}-${project.version}-${javafx.platform.classifier}.zip"))
     options.set(listOf("--strip-debug", "--compress", "zip-6", "--no-header-files", "--no-man-pages"))
-    launcher {
-        name = application.applicationName
-    }
+    // JDK modules of the runtime, declared instead of detected: the detection differs per OS (1.7.0 lost
+    // java.desktop on macOS). The same set as the 1.7.0 images; JavaFX needs java.desktop, java.scripting
+    // (FXML), java.logging and jdk.unsupported, PDFBox java.desktop and java.xml, Jackson java.sql.
+    modules.set(listOf(
+        "java.desktop", "java.logging", "java.net.http", "java.prefs", "java.scripting", "java.sql",
+        "java.xml", "jdk.jfr", "jdk.unsupported"))
     // Installer for the OS the build runs on (jpackage cannot build for other systems): msi, deb or dmg.
     jpackage {
+        // The names of 1.7.0 (app folder, .app bundle, Start menu entry), not the project name.
+        imageName = application.applicationName
+        installerName = application.applicationName
         appVersion = project.version.toString()
-        vendor = "GrimReaper84"
         val common = listOf(
+            "--vendor", "GrimReaper84",
             "--description", "Character builder for Fallout: The Roleplaying Game (2d20)",
             "--copyright", "Copyright (c) 2026 GrimReaper84, MIT License")
         // Application icon (generateIcons): ico for Windows, icns for macOS, png for Linux.
@@ -127,28 +150,30 @@ jlink {
             osName.contains("mac") -> "icon.icns"
             else -> "icon.png"
         }
-        icon = layout.projectDirectory.file("packaging/$iconFile").asFile.absolutePath
+        // The icon goes to the app image and the installer step, as with the jlink plugin of 1.7.0.
+        val icon = listOf("--icon", layout.projectDirectory.file("packaging/$iconFile").asFile.absolutePath)
+        imageOptions = common + icon
         when {
             osName.contains("win") -> {
                 installerType = "msi"
-                installerOptions.set(common + listOf(
+                installerOptions = common + icon + listOf(
                     "--win-menu", "--win-menu-group", "Fallout 2d20",
                     "--win-shortcut", "--win-dir-chooser", "--win-per-user-install",
                     // Fixed, so a newer MSI replaces an installed older version.
-                    "--win-upgrade-uuid", "3148054a-36fb-40b4-aa75-c97c1b827ad2"))
+                    "--win-upgrade-uuid", "3148054a-36fb-40b4-aa75-c97c1b827ad2")
             }
             osName.contains("mac") -> {
                 installerType = "dmg"
-                installerOptions.set(common + listOf("--mac-package-identifier", "de.fallout2d20.charbuilder"))
+                installerOptions = common + icon + listOf("--mac-package-identifier", "de.fallout2d20.charbuilder")
             }
             else -> {
                 installerType = "deb"
                 // jpackage replaces the app image's icon by its default when building the deb from the image,
                 // unless the resource folder holds <name>.png (filled by the prepareLinuxIcon task).
-                installerOptions.set(common + listOf(
+                installerOptions = common + icon + listOf(
                     "--resource-dir", linuxIconDir.get().asFile.absolutePath,
                     "--linux-package-name", "fallout2d20-character-builder",
-                    "--linux-shortcut", "--linux-menu-group", "Game"))
+                    "--linux-shortcut", "--linux-menu-group", "Game")
             }
         }
     }
@@ -207,8 +232,14 @@ tasks.named("build") {
 }
 
 // The icon is passed as an option, not a declared input: rebuild the images when it changes.
+// runtime copies build/jre into build/image but does not declare it as input: a changed module list left a stale image.
+tasks.named("runtime") {
+    inputs.dir(layout.buildDirectory.dir("jre"))
+}
 tasks.named("jpackageImage") {
     inputs.dir(layout.projectDirectory.dir("packaging"))
+    // Both read build/jre, but the plugin does not order them; Gradle 9 then fails "jpackage runtimeZip".
+    dependsOn(tasks.named("runtime"))
 }
 tasks.named("jpackage") {
     inputs.dir(layout.projectDirectory.dir("packaging"))
