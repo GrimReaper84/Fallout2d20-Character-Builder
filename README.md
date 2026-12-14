@@ -22,6 +22,8 @@ per character.
 - **At the table:** HP, Luck points, injuries and notes; several characters open at once, each in its own tab.
 - **GM compendium:** every catalog and rule with search, roll tables, a party overview and scavenging.
 - **Character sheet** as PDF, and characters saved as JSON files wherever you like.
+- **Characters from the old app** import, and Character ▸ Convert Legacy Character… makes them regular ones with the same
+  values.
 - **Update check** (Help ▸ Check for Updates…) that downloads a new version for you; you install it yourself.
 
 ## Roadmap

@@ -4,7 +4,6 @@ import de.fallout2d20.charbuilder.catalog.equipment.D20TableRow;
 import de.fallout2d20.charbuilder.catalog.equipment.EquipmentPackData;
 import de.fallout2d20.charbuilder.catalog.item.ItemCatalog;
 import de.fallout2d20.charbuilder.model.character.CatalogRef;
-import de.fallout2d20.charbuilder.model.character.LegacyImport;
 import de.fallout2d20.charbuilder.model.character.PlayerCharacter;
 import de.fallout2d20.charbuilder.model.character.creation.CreationProblem;
 import de.fallout2d20.charbuilder.model.character.equipment.OutcastRolls;
@@ -122,11 +121,6 @@ final class GearTab {
       noPincer.setTooltip(new Tooltip(NO_PINCER_TOOLTIP));
       noPincer.setStyle(OverviewParts.HINT_STYLE);
       top.getChildren().add(noPincer);
-    }
-    LegacyImport legacy = character.getLegacyImport();
-    if (legacy != null) {
-      top.getChildren().add(new Label("Imported " + legacy.importedOn()
-          + ": the legacy equipment text is in the gear notes."));
     }
     top.getChildren().add(packRow(character, onChanged));
     top.setPadding(new Insets(PADDING, PADDING, 0, PADDING));

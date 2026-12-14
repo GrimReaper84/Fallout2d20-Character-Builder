@@ -3,6 +3,7 @@ package de.fallout2d20.charbuilder.view;
 import de.fallout2d20.charbuilder.catalog.origin.OriginCatalog;
 import de.fallout2d20.charbuilder.catalog.origin.OriginData;
 import de.fallout2d20.charbuilder.model.character.CatalogRef;
+import de.fallout2d20.charbuilder.model.character.LegacyImport;
 import de.fallout2d20.charbuilder.model.character.PlayerCharacter;
 import de.fallout2d20.charbuilder.model.character.creation.CreationProblem;
 import de.fallout2d20.charbuilder.model.character.creation.HintArea;
@@ -42,6 +43,9 @@ final class CharacterHeader {
       banner.setStyle(OverviewParts.HINT_STYLE + " -fx-font-weight: bold;");
       banner.setWrapText(true);
       pane.add(banner, Layouts.span(8));
+    }
+    if (character.isLegacyImport()) {
+      pane.add(legacyNotice(character, callbacks.onConvertLegacy()), Layouts.span(8).growX());
     }
 
     TextField name = new TextField(character.getName());
@@ -90,6 +94,26 @@ final class CharacterHeader {
       pane.add(actions, Layouts.span(8).growX());
     }
     return pane;
+  }
+
+  /**
+   * The bar above an imported character (issue #4): its values are the old file's, and Convert… makes it a regular
+   * character with the same values.
+   */
+  private static @NonNull Node legacyNotice(@NonNull PlayerCharacter character, @NonNull Runnable onConvert) {
+    LegacyImport legacy = character.getLegacyImport();
+    Label text = new Label("Imported from the old app" + (legacy == null ? "" : " on " + legacy.importedOn())
+        + ". Its values are kept as imported.");
+    text.setStyle(OverviewParts.HINT_STYLE);
+    text.setTooltip(new Tooltip("The legacy equipment text is in the gear notes. Convert… makes it a regular"
+        + " character with the same values; marks such as (legacy) disappear."));
+    Button convert = new Button("Convert…");
+    convert.setGraphic(new FontIcon("fas-exchange-alt"));
+    convert.setTooltip(new Tooltip("Turn it into a regular character; you see every value before anything changes."));
+    convert.setOnAction(_ -> onConvert.run());
+    HBox notice = new HBox(Layouts.GAP, text, convert);
+    notice.setAlignment(Pos.CENTER_LEFT);
+    return notice;
   }
 
   /** CRB p. 50: ends creation after the last step; the caller confirms open hints first. */

@@ -82,6 +82,16 @@ loadable. Files keep the `.json` extension. A legacy file is never overwritten: 
 Legacy characters keep their values as a baseline; imported perks and traits are marked.
 **Why:** the rules work on allocation, and already baked effects of old files must not count twice.
 
+### ADR-050: Legacy characters can be converted, with exactly the same values (2026-12-10)
+Character ▸ Convert Legacy Character… (and a notice bar above imported characters) leads through three pages. Page 1 asks
+for the choices the old app never stored: the source of each Tag, Gifted, Intense Training and Tag!. These are mandatory.
+Page 2 compares every value. Page 3 lists the legacy data that is removed. The migration solves allocation and creation ranks
+so that the native formulas give the imported values. A remainder below zero goes into the GM correction and is reported. The
+copy is built through the save format, and the converted character replaces the old one in its tab, unsaved. Unresolved
+catalog names stay. `startingTagSkills` stays as imported, so the starting gear does not change. No format change.
+**Why:** issue #4. ADR-014's baseline was meant as a transitional state; exact values mean nothing counts twice and nothing is
+invented, and the round trip copies every field, also future ones.
+
 ### ADR-015: `PlayerCharacter` aggregate with facets and a builder (2026-10-19)
 The former 1547-line `Character` became an aggregate with `abilities`, `advancement`, `gear`, `startingGear`, `session`.
 **Why:** two constructors with 15 and 24 parameters and clear method groups made it hard to change.

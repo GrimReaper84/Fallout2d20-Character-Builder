@@ -38,6 +38,7 @@
           <accelerator><KeyCodeCombination code="P" control="DOWN" shift="UP" alt="UP" meta="UP" shortcut="UP"/></accelerator>
         </MenuItem>
         <MenuItem fx:id="rulesItem" text="Rules…" onAction="#onRules" disable="true"/>
+        <MenuItem fx:id="convertLegacyItem" text="Convert Legacy Character…" onAction="#onConvertLegacy" disable="true"/>
         <SeparatorMenuItem/>
         <CheckMenuItem fx:id="gmModeItem" text="GM free edit" onAction="#onGmMode" disable="true"/>
       </Menu>

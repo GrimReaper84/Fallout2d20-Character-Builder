@@ -18,6 +18,7 @@ import de.fallout2d20.charbuilder.view.dialog.ConfirmDialog;
 import de.fallout2d20.charbuilder.view.dialog.CreateCharacterDialog;
 import de.fallout2d20.charbuilder.view.dialog.ErrorDialog;
 import de.fallout2d20.charbuilder.view.dialog.ImportReportDialog;
+import de.fallout2d20.charbuilder.view.dialog.LegacyMigrationDialog;
 import de.fallout2d20.charbuilder.view.dialog.RulesDialog;
 import de.fallout2d20.charbuilder.view.dialog.UpdateDialog;
 import java.io.ByteArrayOutputStream;
@@ -45,6 +46,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
+import org.controlsfx.control.Notifications;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -80,6 +82,7 @@ public class MainWindowController {
   @FXML private MenuItem exportSheetItem;
   @FXML private CheckMenuItem gmModeItem;
   @FXML private MenuItem rulesItem;
+  @FXML private MenuItem convertLegacyItem;
   @FXML private CheckMenuItem statusAsTabItem;
   @FXML private MenuItem checkUpdatesItem;
 
@@ -306,6 +309,32 @@ public class MainWindowController {
     current().ifPresent(this::completeCreation);
   }
 
+  @FXML
+  private void onConvertLegacy() {
+    current().ifPresent(this::convertLegacy);
+  }
+
+  /**
+   * Runs the migration wizard (issue #4) and puts the converted character into the same tab, unsaved. Staged
+   * advancement must be applied or discarded first, so the wizard sees the character's settled values.
+   */
+  private void convertLegacy(@NonNull OpenCharacter selected) {
+    PlayerCharacter character = selected.document().character();
+    if (!character.isLegacyImport()) {
+      return;
+    }
+    if (character.advancement().hasStaged()) {
+      Notifications.create().owner(stage).title("Convert Legacy Character")
+          .text("Apply or discard the staged level-up first; then the character can be converted.").showWarning();
+      return;
+    }
+    LegacyMigrationDialog.show(stage, character, this::openDocument).ifPresent(converted -> {
+      // GM free edit is not saved, so the copy starts without it; the GM keeps working as before.
+      converted.setGmMode(character.isGmMode());
+      refresh(show(CharacterDocument.converted(converted, selected.document()), selected.tab()));
+    });
+  }
+
   /**
    * Switches GM free edit (D2) of the selected character on after a confirmation, or off; never saved (user
    * decision 2026-10-16).
@@ -424,9 +453,21 @@ public class MainWindowController {
   /** Shows the character in a new tab and selects it. */
   private void add(@NonNull CharacterDocument document) {
     Tab tab = new Tab();
+    OpenCharacter character = show(document, tab);
+    documents.getTabs().add(tab);
+    documents.getSelectionModel().select(tab);
+    character.view().refresh();
+  }
+
+  /**
+   * Puts the document with a new view into the tab: a new tab, or the tab of the document it replaces. The caller
+   * refreshes the view once the tab is in place.
+   */
+  private @NonNull OpenCharacter show(@NonNull CharacterDocument document, @NonNull Tab tab) {
     CharacterView view = new CharacterView(document.character(),
         new ViewCallbacks(() -> withCharacter(tab, this::onEdited), () -> withCharacter(tab, this::onChanged),
-            () -> withCharacter(tab, this::completeCreation)), statusAsTabItem.isSelected(), statusButtonPosition);
+            () -> withCharacter(tab, this::completeCreation), () -> withCharacter(tab, this::convertLegacy)),
+        statusAsTabItem.isSelected(), statusButtonPosition);
     OpenCharacter character = OpenCharacter.attach(document, view, tab);
     tab.setContent(view.node());
     tab.setOnCloseRequest(event -> {
@@ -435,9 +476,7 @@ public class MainWindowController {
       }
     });
     tab.setText(document.title());
-    documents.getTabs().add(tab);
-    documents.getSelectionModel().select(tab);
-    view.refresh();
+    return character;
   }
 
   /** Runs the action for the character of the tab while it is open (a late callback of a closed tab does nothing). */
@@ -517,6 +556,7 @@ public class MainWindowController {
       item.setDisable(selected.isEmpty());
     }
     createCharacterItem.setDisable(character.map(PlayerCharacter::isCreationComplete).orElse(true));
+    convertLegacyItem.setDisable(!character.map(PlayerCharacter::isLegacyImport).orElse(false));
     gmModeItem.setSelected(character.map(PlayerCharacter::isGmMode).orElse(false));
     if (stage != null) {
       String title = gm ? compendium.title() : selected.map(open -> open.document().title()).orElse(null);

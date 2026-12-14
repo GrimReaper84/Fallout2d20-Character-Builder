@@ -54,6 +54,15 @@ final class CharacterDocument {
     return new CharacterDocument(character, null, null, false, true);
   }
 
+  /**
+   * The converted form of a legacy character (issue #4), replacing {@code previous} in its tab: same file and folder,
+   * unsaved, so not saving keeps the file as it was.
+   */
+  static @NonNull CharacterDocument converted(@NonNull PlayerCharacter character,
+      @NonNull CharacterDocument previous) {
+    return new CharacterDocument(character, previous.file, previous.directory, true, previous.betaSample);
+  }
+
   @NonNull PlayerCharacter character() {
     return character;
   }
