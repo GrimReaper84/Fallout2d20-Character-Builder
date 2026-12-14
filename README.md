@@ -92,7 +92,7 @@ done
 Never copy rules text into tracked files: only values, page references and short descriptions in your own words.
 
 **Releasing:** set a plain version (`MAJOR.MINOR.PATCH`) in `gradle.properties`, commit, then push the tag
-(`git tag v1.6.0`, `git push origin v1.6.0`). GitHub Actions builds the packages for all three systems and creates
+(`git tag v1.7.0`, `git push origin v1.7.0`). GitHub Actions builds the packages for all three systems and creates
 a draft release to review and publish.
 
 ## How this project was made
