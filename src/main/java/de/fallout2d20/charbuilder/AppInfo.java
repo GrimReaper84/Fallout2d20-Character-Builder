@@ -12,6 +12,8 @@ public final class AppInfo {
   public static final @NonNull String REPOSITORY = "https://github.com/GrimReaper84/Fallout2d20-Character-Builder";
   /** The release page of the latest version; GitHub redirects it to the current release. */
   public static final @NonNull String LATEST_RELEASE_PAGE = REPOSITORY + "/releases/latest";
+  /** The issue list, where users report errors and wishes. */
+  public static final @NonNull String ISSUES_PAGE = REPOSITORY + "/issues";
   /** GitHub's API answer for the latest release (drafts and pre-releases excluded), for the update check. */
   public static final @NonNull String LATEST_RELEASE_API =
       REPOSITORY.replace("https://github.com/", "https://api.github.com/repos/") + "/releases/latest";

@@ -16,6 +16,7 @@ import de.fallout2d20.charbuilder.update.UpdateChecker;
 import de.fallout2d20.charbuilder.view.dialog.AboutDialog;
 import de.fallout2d20.charbuilder.view.dialog.ConfirmDialog;
 import de.fallout2d20.charbuilder.view.dialog.CreateCharacterDialog;
+import de.fallout2d20.charbuilder.view.dialog.ErrorDialog;
 import de.fallout2d20.charbuilder.view.dialog.ImportReportDialog;
 import de.fallout2d20.charbuilder.view.dialog.RulesDialog;
 import de.fallout2d20.charbuilder.view.dialog.UpdateDialog;
@@ -217,8 +218,13 @@ public class MainWindowController {
     try {
       CharacterSheetPdf.write(SheetContent.of(character), pdf);
       Files.write(chosen.toPath(), pdf.toByteArray());
-    } catch (IOException | RuntimeException e) {
+    } catch (IOException e) {
+      // Disk full, no permission: not a bug of the program, so no report to copy.
       showError("The character sheet could not be exported.", e.getMessage());
+    } catch (RuntimeException | LinkageError e) {
+      // LinkageError too: a class initializer of the PDF code can fail on some systems (issue #3), and an
+      // uncaught error would only reach the console, which packaged programs do not show.
+      ErrorDialog.show(stage, "The character sheet could not be exported.", e, this::openDocument);
     }
   }
 

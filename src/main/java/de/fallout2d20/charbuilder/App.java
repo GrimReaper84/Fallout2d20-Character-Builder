@@ -1,6 +1,7 @@
 package de.fallout2d20.charbuilder;
 
 import de.fallout2d20.charbuilder.view.MainWindowController;
+import de.fallout2d20.charbuilder.view.dialog.ErrorDialog;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
@@ -26,6 +27,7 @@ public class App extends Application {
     stage.setScene(new Scene(loader.load(), 1024, 768));
     MainWindowController controller = loader.getController();
     controller.attach(stage, getHostServices());
+    ErrorDialog.installUncaughtHandler(stage, getHostServices()::showDocument);
     addIcons(stage);
     stage.show();
   }

@@ -18,6 +18,7 @@ class AppInfoTest {
   @Test
   void releaseLinksFollowTheRepository() {
     assertEquals(AppInfo.REPOSITORY + "/releases/latest", AppInfo.LATEST_RELEASE_PAGE);
+    assertEquals(AppInfo.REPOSITORY + "/issues", AppInfo.ISSUES_PAGE);
     assertEquals("https://api.github.com/repos/GrimReaper84/Fallout2d20-Character-Builder/releases/latest",
         AppInfo.LATEST_RELEASE_API);
   }
